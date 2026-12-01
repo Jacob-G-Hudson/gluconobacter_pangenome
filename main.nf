@@ -4,8 +4,7 @@
  * Load modules
  */
 
-include { BAKTA } from './modules/bakta.nf'
-include { ORTHOFINDER } from './modules/orthofinder.nf'
+include {CORE_GENOME_PHYLOGENY} from './workflows/core_genome_phylogeny.nf'
 include { BUSCO } from './modules/busco.nf'
 include { SKANI } from './modules/skani.nf'
 
@@ -17,8 +16,8 @@ workflow {
                          .map { row ->
                                 [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
                               }
-    // run bakta
-    BAKTA(per_file_ch, file(params.bakta_db))
+    // run core genome phylogeny workflow
+    CORE_GENOME_PHYLOGENY(per_file_ch)
 
     //run BUSCO
     BUSCO(per_file_ch, file(params.busco_download_path))
@@ -30,19 +29,11 @@ workflow {
     // run skANI
     SKANI(all_file_ch, params.skani_results)
 
-    // create channel of bakta results for orthofinder
-    bakta_results_ch = BAKTA.out
-                            .map {sample_name, bakta_out_dir -> file("${bakta_out_dir}/${sample_name}.faa")}
-                            .collect()
-
-    // run orthofinder
-    ORTHOFINDER(bakta_results_ch)
-
     publish:
-    bakta_results = BAKTA.out
+    bakta_results = CORE_GENOME_PHYLOGENY.out.bakta
+    orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     busco_results = BUSCO.out
     skani_results = SKANI.out
-    orthofinder_results = ORTHOFINDER.out
     
     
   
@@ -52,13 +43,13 @@ output {
     bakta_results {
         path './bakta_results'
     }
+    orthofinder_results {
+        path './'
+    }
     busco_results {
         path './busco_results'
     }
     skani_results {
         path './skani_results'
-    }
-    orthofinder_results {
-        path './'
     }
 }

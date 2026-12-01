@@ -12,13 +12,13 @@ process ORTHOFINDER {
     path bakta_results_ch
 
     output:
-    path './orthofinder_results/'
+    path './orthofinder_results'
 
     script:
     """
     orthofinder \
         -f . \
-        -o ./orthofinder_results/ \
+        -o ./orthofinder_results \
         -t ${task.cpus} \
         -a ${task.cpus}
     """
