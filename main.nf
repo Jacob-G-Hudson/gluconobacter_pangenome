@@ -32,8 +32,10 @@ workflow {
     publish:
     bakta_results = CORE_GENOME_PHYLOGENY.out.bakta
     orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
+    iqtree_results = CORE_GENOME_PHYLOGENY.out.iqtree
     busco_results = BUSCO.out
     skani_results = SKANI.out
+
     
     
   
@@ -45,6 +47,9 @@ output {
     }
     orthofinder_results {
         path './'
+    }
+    iqtree_results {
+        path './iqtree_results'
     }
     busco_results {
         path './busco_results'
