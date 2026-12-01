@@ -9,16 +9,6 @@ include { ORTHOFINDER } from './modules/orthofinder.nf'
 include { BUSCO } from './modules/busco.nf'
 include { SKANI } from './modules/skani.nf'
 
-/*
- * Pipeline parameters
- */
-params {
-    sample_sheet: Path = './raw_data/sample_sheet_test.csv'
-    bakta_db: Path = './raw_data/bakta_db_light/unpacked/db-light'
-    busco_download_path: Path = "./raw_data/busco_downloads"
-    skani_results: String = 'skani_ani_matrix.tsv'
-}
-
 workflow {
     main:
     // create channels from the input file
@@ -28,10 +18,10 @@ workflow {
                                 [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
                               }
     // run bakta
-    BAKTA(per_file_ch, params.bakta_db)
+    BAKTA(per_file_ch, file(params.bakta_db))
 
     //run BUSCO
-    BUSCO(per_file_ch, params.busco_download_path)
+    BUSCO(per_file_ch, file(params.busco_download_path))
 
     // create channel with all paths togetherfor skani
     all_file_ch = per_file_ch.map { meta, all_files -> all_files }
@@ -47,8 +37,6 @@ workflow {
 
     // run orthofinder
     ORTHOFINDER(bakta_results_ch)
-
-
 
     publish:
     bakta_results = BAKTA.out
@@ -71,6 +59,6 @@ output {
         path './skani_results'
     }
     orthofinder_results {
-        path './orthofinder_results'
+        path './'
     }
 }
