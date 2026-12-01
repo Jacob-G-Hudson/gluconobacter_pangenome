@@ -12,22 +12,19 @@ include { BUSCO } from './modules/busco.nf'
  * Pipeline parameters
  */
 params {
-    sample_sheet: Path = './data/sample_sheet_test.csv'
-    bakta_db: Path = './data/bakta_db_light/unpacked/db-light'
-    busco_download_path: Path = "./data/busco_downloads"
+    sample_sheet: Path = './raw_data/sample_sheet_test.csv'
+    bakta_db: Path = './raw_data/bakta_db_light/unpacked/db-light'
+    busco_download_path: Path = "./raw_data/busco_downloads"
 }
 
 workflow {
-
     main:
     // create channels from the input file
     sample_sheet_ch = channel.fromPath(params.sample_sheet)
-                                //.view {sample_sheet -> "Before split: $sample_sheet"}
                                 .splitCsv(header:true)
-                                //.view {sample_sheet -> "After split: ${sample_sheet}"}
-                                .map {row -> tuple(file(row['path']), row['assembly_id'])}
-                                //.view {sample_sheet -> "After map: ${sample_sheet}"}
-
+                                .map { row ->
+                                    [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
+                                }
     // run bakta
     BAKTA(sample_sheet_ch, params.bakta_db)
 
@@ -55,7 +52,7 @@ output {
         path './bakta_results'
     }
     orthofinder_results {
-        path '.'
+        path './orthofinder_results'
     }
     busco_results {
         path './busco_results'

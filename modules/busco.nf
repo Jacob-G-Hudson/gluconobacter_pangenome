@@ -7,17 +7,17 @@
     conda "bioconda::busco=6.1.0"
 
     input:
-    tuple path(sample_file), val(sample_name)
+    tuple val(meta), path(sample_file)
     path busco_download_path
 
     output:
-    tuple val(sample_name), path("${sample_name}")
+    tuple val(meta), path("${meta.assembly_id}")
 
     script:
     """
     busco \
         -i ${sample_file} \
-        -o ${sample_name} \
+        -o ${meta.assembly_id} \
         -l acetobacteraceae_odb12.2 \
         -m genome \
         -c ${task.cpus} \
