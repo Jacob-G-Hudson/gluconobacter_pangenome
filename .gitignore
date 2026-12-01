@@ -3,6 +3,7 @@ notebook.txt
 # Ignore raw data and results due to potential large files
 raw_data/
 results/
+test_results/
 
 # Ignore nextflow work directory and log files
 .nextflow/
