@@ -1,5 +1,9 @@
 notebook.txt
 
-# Ignore raw data and data due to potential large files
-./data/*
-./raw_data/*
+# Ignore raw data and results due to potential large files
+raw_data/
+results/
+
+# Ignore nextflow work directory and log files
+work/
+./*.log*
