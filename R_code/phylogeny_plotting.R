@@ -92,16 +92,19 @@ ani_distribution
 
 ## Make netowrk ----
 ani_network <-  as_tbl_graph(ani_long_format %>%
-                               filter(ANI >= species_cutoff) %>%
-                               filter(!is.na(ANI)),
-                             directed = FALSE) 
+                               mutate(ANI = case_when(ANI <= species_cutoff ~ NA,
+                                                      .default = ANI)),
+                             directed = FALSE) %>%
+  activate(edges) %>%
+  filter(!is.na(ANI))
+
 ## Derive clusters ----
 ani_clusters <- ani_network %>%
   activate(nodes) %>%
-  mutate(cluster = group_components()) %>%
+  mutate(cluster = factor(group_components())) %>%
   as_tibble()
 
-## TODO finish this after I have mapped the cluster to the phylgoeny to see if they make any sense
+## TODO finish this after I have mapped the cluster to the phylogeny to see if they make any sense
 cluster_identity <- ani_clusters %>%
   left_join(strain_metadata,
             by = c("name" = "Assembly.Accession")) %>%
@@ -127,11 +130,11 @@ ani_network_graph <- ani_network %>%
                  show.legend        = FALSE,
                  repel              = TRUE,
                  box.padding        = unit(0.5, "lines"),
-                 point.padding      = unit(10, "lines"),
+                 point.padding      = unit(50, "lines"),
                  min.segment.length = 0,
-                 nudge_y = 1,
+                 nudge_y = -0.5,
                  segment.color = "black",
-                 segment.size = 1,
+                 segment.size = 10,
                  force = 0,
                  force_pull = 0) +
   geom_node_text(mapping = aes(label  = label,
@@ -144,7 +147,7 @@ ani_network_graph <- ani_network %>%
                  min.segment.length = 0,
                  nudge_y = -0.5,
                  segment.color = "black",
-                 segment.size = 1,
+                 segment.size = 10,
                  force = 0,
                  force_pull = 0) +
   coord_fixed() +
@@ -165,44 +168,76 @@ core_treedata <- raw_core_tree %>%
             by = c("label" = "Assembly.Accession")) %>%
   left_join(ani_clusters,
             by = c("label" = "name")) %>%
-  as.treedata() 
+  as.treedata() %>%
+  drop.tip(tip = "GCF_000021325.1")
 
 View(as_tibble(core_treedata))
 
 ## Plot Tree ---
+heatmap_data <- ani_clusters %>% 
+  left_join(strain_metadata,
+            by = c("name" = "Assembly.Accession")) %>%
+  select(name, cluster, full_species) %>%
+  pivot_longer(cols = -name,
+               values_to = "value",
+               names_to  = "metric")
+
 ### Make heat map of cluster allocations
-cluster_heatmap <- ggplot(data = ani_clusters %>% 
-                            mutate(metric = "Cluster"),
+cluster_heatmap <- ggplot(data = heatmap_data %>%
+                            filter(metric == "cluster"), 
                           mapping = aes(x = metric,
                                         y = name,
-                                        fill = factor(cluster))) +
-  geom_tile(show.legend = FALSE) +
+                                        fill = value)) +
+  geom_tile(show.legend = TRUE) +
   scale_y_discrete(position = "right") +
-  theme(axis.text.x = element_blank(),
+  theme(axis.text.y = element_blank(),
         axis.title = element_blank(),
-        axis.ticks = element_blank(),
-        panel.background = element_blank())
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8))
+
+### Make heat map of species in metadata 
+species_heatmap <- ggplot(data = heatmap_data %>%
+                            filter(metric == "full_species") %>%
+                            mutate(value = sub("Gluconobacter", "G.", value),
+                                   value = case_when(value == "G. sp." ~ NA,
+                                                     .default = value)), 
+                          mapping = aes(x = metric,
+                                        y = name,
+                                        fill = value)) +
+  geom_tile(show.legend = TRUE) +
+  scale_y_discrete(position = "right") +
+  scale_fill_discrete(na.value = "white") +
+  theme(axis.text.y = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8))
 
 ### Plot Tree
+### NB simplest solution to breaking axis is to crop manually afterwards
 core_tree <- ggtree(tr = core_treedata,
                     layout = "rect",
                     x      = "length") +
-  geom_tippoint(mapping = aes(color = full_species),
-                show.legend = FALSE) +
-  scale_x_continuous(limits = c(0, 1.4)) +
-  scale_x_break(breaks = c(0.4, 1.3),
-                ticklabels = c(1.3, 1.4),
-                scales = 0.05) +
+#  geom_tippoint(mapping = aes(color = full_species),
+#                show.legend = FALSE) +
+  geom_tiplab(align = TRUE,
+              linetype = "dashed",
+              mapping = aes(color = cluster),
+              show.legend = FALSE) +
+  scale_x_continuous(breaks = seq(0, 1.4, 0.1),
+                     expand = c(0, 0)) +
   theme_tree2()
 
 tree_with_heatmap <- cluster_heatmap %>%
-  insert_left(core_tree, width = 10)
+  insert_left(core_tree, width = 10) %>%
+  insert_right(species_heatmap)
 
 tree_with_heatmap
 
-
-
-
-
-
-
+ggsave(filename = "core_phylogeny_clusters.png",
+       plot     = tree_with_heatmap,
+       path     = "./results/figures/",
+       width    = 30,
+       height   = 30,
+       units    = "cm")
