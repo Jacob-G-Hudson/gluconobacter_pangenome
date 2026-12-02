@@ -18,7 +18,8 @@ process SKANI{
         ./*fna \
         -t ${task.cpus} \
         -o ${output_file} \
-        --medium
+        --medium \
+        --full-matrix 
     """
     
 }
