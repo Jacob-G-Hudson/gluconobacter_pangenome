@@ -9,12 +9,12 @@
     path 'alignments/*'
 
     output:
-    path "core_genome_tree.phy"
+    path "core_genome_tree.treefile"
 
     script:
     """
     # remove any locus ID's from the sequence headers in the alignments
-    sed -i -E '/^>/s/_[0-9]+([[:space:]].*)?$//' alignments/*.aln
+    sed -i -E '/^>/s/_[0-9]+([[:space:]].*)?\$//' alignments/*.aln
 
     iqtree -s alignments/ \
            --threads-max ${task.cpus} \
