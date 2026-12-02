@@ -9,10 +9,11 @@ library(treedataverse)  # phylogenetic tree plotting
 library(aplot)          # helpers for phylogenetic plotting
 library(tidygraph)      # Network plot
 library(ggraph)         # Network plotting, tidygraph companion
+library(ggbreak)        # broken axis
 
 # Options ----
 ani_file               <- "./results/skani_results/skani_ani_matrix.tsv"
-treefile               <- "./results/iqtree_results/core_genom_tree.treefile"
+treefile               <- "./results/iqtree_results/core_genome_tree.treefile"
 ncbi_metadata_file     <- "./raw_data/genomes/NCBI_gluconobacter/gluconobacter_metadata.tsv"
 outgroup_metadata_file <- "./raw_data/genomes/outgroup/outgroup_metadata.tsv"
 unknown_metadata_file  <- "./raw_data/genomes/unknown_genome/unknown_metadata.tsv"
@@ -47,14 +48,16 @@ raw_ani <- read.delim(file = ani_file,
                       skip = 1,
                       header = FALSE) %>%
   mutate(V1 = sub(".fna$", "", V1),
-         V1 = sub("^./", "", V1))
+         V1 = sub("^./", "", V1),
+         V1 = sub("^([^_]*_[^_]*)_.*$", "\\1", V1))
+
 
 genomes <- raw_ani[, "V1"]
 
 colnames(raw_ani) <- c("genome", genomes)
 
 ani_long_format <- raw_ani %>%
-  mutate(genome = sub("^([^_]*_[^_]*)_.*$", "\\1", genome)) %>%
+  mutate() %>%
   pivot_longer(cols = -genome,
                names_to = "genome_2",
                values_to = "ANI") %>%
@@ -87,6 +90,11 @@ ani_distribution <- ggplot(data = ani_long_format,
 
 ani_distribution
 
+## Make netowrk ----
+ani_network <-  as_tbl_graph(ani_long_format %>%
+                               filter(ANI >= species_cutoff) %>%
+                               filter(!is.na(ANI)),
+                             directed = FALSE) 
 ## Derive clusters ----
 ani_clusters <- ani_network %>%
   activate(nodes) %>%
@@ -102,11 +110,6 @@ cluster_identity <- ani_clusters %>%
   summarise(n = n())
 
 ## Plot network ----
-ani_network <-  as_tbl_graph(ani_long_format %>%
-                               filter(ANI >= species_cutoff) %>%
-                               filter(!is.na(ANI)),
-                             directed = FALSE) 
-
 ani_network_graph <- ani_network %>%
   activate(nodes) %>%
   left_join(strain_metadata,
@@ -150,10 +153,52 @@ ani_network_graph <- ani_network %>%
 ani_network_graph
 
 # Plot phylogeny ----
+## Load tree ----
+raw_core_tree <- read.newick(file = treefile)
 
+### Add metadata
+core_treedata <- raw_core_tree %>%
+  root(outgroup = "GCF_000021325.1",
+       resolve.root = TRUE) %>%
+  as_tibble() %>%
+  left_join(strain_metadata,
+            by = c("label" = "Assembly.Accession")) %>%
+  left_join(ani_clusters,
+            by = c("label" = "name")) %>%
+  as.treedata() 
 
+View(as_tibble(core_treedata))
 
+## Plot Tree ---
+### Make heat map of cluster allocations
+cluster_heatmap <- ggplot(data = ani_clusters %>% 
+                            mutate(metric = "Cluster"),
+                          mapping = aes(x = metric,
+                                        y = name,
+                                        fill = factor(cluster))) +
+  geom_tile(show.legend = FALSE) +
+  scale_y_discrete(position = "right") +
+  theme(axis.text.x = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        panel.background = element_blank())
 
+### Plot Tree
+core_tree <- ggtree(tr = core_treedata,
+                    layout = "rect",
+                    x      = "length") +
+  geom_tippoint(mapping = aes(color = full_species),
+                show.legend = FALSE) +
+  scale_x_continuous(limits = c(0, 1.4)) +
+  scale_x_break(breaks = c(0.4, 1.3),
+                ticklabels = c(1.3, 1.4),
+                scales = 0.05) +
+  theme_tree2()
+
+tree_with_heatmap <- cluster_heatmap %>%
+  insert_left(core_tree, width = 10)
+
+tree_with_heatmap
 
 
 
