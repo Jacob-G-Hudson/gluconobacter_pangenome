@@ -25,6 +25,19 @@ ncbi_metadata_file     <- "./raw_data/genomes/NCBI_gluconobacter/gluconobacter_m
 outgroup_metadata_file <- "./raw_data/genomes/outgroup/outgroup_metadata.tsv"
 unknown_metadata_file  <- "./raw_data/genomes/unknown_genome/unknown_metadata.tsv"
 
+A4_width  <- 21 - 2.54 - 2.54
+A4_height <- 29.7 - 2.54 - 2.54
+ 
+figures_dir <- "./results/figures"
+
+species_palette <- c("#4477AA", "#EE6677", "#228833", "#CCBB44",
+                     "#66CCEE", "#AA3377", "#EE8866", "#999933",
+                     "#332288", "#44AA99", "#882255", "#88CCEE",
+                     "#117733", "#DDCC77", "#CC6677", "#AA4499",
+                     "#669933", "#661100", "#888888", "#252525")
+
+names(species_palette) <- sub("Gluconobacter", "G.", unique(strain_metadata$full_species))
+
 # Compile metadata ----
 ## Load data
 ncbi_metadata     <- read.delim(ncbi_metadata_file)
@@ -47,6 +60,18 @@ strain_metadata <- bind_rows(ncbi_metadata, outgroup_metadata, unknown_metadata)
 metadata_summary <- strain_metadata %>%
   group_by(genus, species) %>%
   summarise(n = n())
+
+## Get some statistics
+strain_summary <- strain_metadata %>%
+  group_by(full_species, Assembly.Level) %>%
+  summarise(n = n()) %>%
+  pivot_wider(names_from = Assembly.Level,
+              values_from = n) 
+
+write.csv(x = strain_summary,
+          file = "./results/figures/strain_summaries.csv",
+          row.names = FALSE,
+          quote = FALSE)
 
 # ANI analysis ----
 ## Load data ----
@@ -88,14 +113,24 @@ species_cutoff <- 92.05
 ani_distribution <- ggplot(data = ani_long_format,
                            mapping = aes(x = ANI)) +
   geom_histogram(binwidth = 0.05) +
-  geom_vline(xintercept = species_cutoff) +
-  scale_x_continuous(expand = c(0, 0)) +
+  geom_vline(xintercept = species_cutoff,
+             linetype = "dashed") +
+  scale_x_continuous(expand = c(0, 0),
+                     breaks = c(seq(80, 100, 5), species_cutoff)) +
   scale_y_continuous(expand = c(0, 0)) +
-  coord_cartesian(xlim = c(79, 100.1),
+  coord_cartesian(xlim = c(83, 100.1),
                   ylim = c(0, 300)) +
-  theme_bw()
+  theme_bw() +
+  theme(text = element_text(size = 8))
 
 ani_distribution
+
+ggsave(filename = "ani_distribution.png",
+       plot     = ani_distribution,
+       path     = "./results/figures/",
+       width    = A4_width,
+       height   = A4_height/4,
+       units    = "cm")
 
 ## Make netowrk ----
 ani_network <-  as_tbl_graph(ani_long_format %>%
@@ -128,13 +163,15 @@ ani_network_graph <- ani_network %>%
             by = c("name" = "Assembly.Accession")) %>%
   mutate(label = case_when(species %in% "MB" ~ "Novel Strain",
                            genus %in% "Gluconacetobacter" ~ "Outgroup",
-                           .default = NA)) %>%
+                           .default = NA),
+         full_species = sub("Gluconobacter", "G.", full_species)) %>%
   ggraph(layout = "stress",
-         bbox   = 10) + 
-  geom_edge_link(mapping = aes(alpha = ANI)) + 
-  geom_node_point(mapping = aes(color = species)) +
+         bbox   = 5) + 
+  geom_edge_link(mapping = aes(alpha = ANI),
+                 show.legend = FALSE) + 
+  geom_node_point(mapping = aes(color = full_species)) +
   geom_node_text(mapping = aes(label  = label,
-                               color = species,
+                               color = full_species,
                                filter = label %in% "Novel Strain"),
                  show.legend        = FALSE,
                  repel              = TRUE,
@@ -145,9 +182,10 @@ ani_network_graph <- ani_network %>%
                  segment.color = "black",
                  segment.size = 10,
                  force = 0,
-                 force_pull = 0) +
+                 force_pull = 0,
+                 size = 8/.pt) +
   geom_node_text(mapping = aes(label  = label,
-                               color = species,
+                               color = full_species,
                                filter = label %in% "Outgroup"),
                  show.legend        = FALSE,
                  repel              = TRUE,
@@ -158,11 +196,24 @@ ani_network_graph <- ani_network %>%
                  segment.color = "black",
                  segment.size = 10,
                  force = 0,
-                 force_pull = 0) +
+                 force_pull = 0,
+                 size = 8/.pt) +
+  scale_color_manual(values = species_palette,
+                     name   = "Species") +
   coord_fixed() +
-  theme_graph()
+  theme_graph() +
+  theme(text = element_text(size = 8)) +
+  guides(color = guide_legend(ncol = 1))
 
 ani_network_graph
+
+
+ggsave(filename = "ani_network.png",
+       plot = ani_network_graph,
+       path = figures_dir,
+       width = A4_width,
+       height = A4_width,
+       units  = "cm")
 
 # Plot phylogeny ----
 ## Load tree ----
@@ -193,14 +244,6 @@ heatmap_data <- ani_clusters %>%
 
 
 ### Make heat map of species in metadata 
-species_palette <- c("#4477AA", "#EE6677", "#228833", "#CCBB44",
-                     "#66CCEE", "#AA3377", "#EE8866", "#999933",
-                     "#332288", "#44AA99", "#882255", "#88CCEE",
-                     "#117733", "#DDCC77", "#CC6677", "#AA4499",
-                     "#669933", "#661100", "#888888", "#252525")
-
-names(species_palette) <- sub("Gluconobacter", "G.", unique(strain_metadata$full_species))
-
 species_heatmap <- ggplot(data = heatmap_data %>%
                             filter(metric == "full_species") %>%
                             mutate(value = sub("Gluconobacter", "G.", value),
@@ -219,7 +262,7 @@ species_heatmap <- ggplot(data = heatmap_data %>%
         axis.ticks.y = element_blank(),
         panel.background = element_blank(),
         text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 2))
+  guides(fill = guide_legend(ncol = 1))
 
 ### Make heat map of cluster allocations
 cluster_info <- cluster_identity %>%
@@ -239,7 +282,7 @@ cluster_heatmap <- ggplot(data = heatmap_data %>%
                           mapping = aes(x = metric,
                                         y = name,
                                         fill = value)) +
-  geom_tile(show.legend = TRUE) +
+  geom_tile(show.legend = FALSE) +
   scale_y_discrete(position = "right") +
   scale_fill_manual(values = cluster_pallet,
                     labels = cluster_label,
@@ -249,7 +292,7 @@ cluster_heatmap <- ggplot(data = heatmap_data %>%
         axis.ticks.y = element_blank(),
         panel.background = element_blank(),
         text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 2))
+  guides(fill = guide_legend(ncol = 1))
 
 
 ### Make heatmap of assembly status
@@ -294,6 +337,7 @@ core_tree <- ggtree(tr = core_treedata,
               linetype = "dashed",
               mapping = aes(color = cluster),
               show.legend = FALSE) +
+  scale_color_manual(values = cluster_pallet) +
   scale_x_continuous(breaks = seq(0, 1.4, 0.1),
                      expand = c(0, 0)) +
   theme_tree2()
@@ -302,6 +346,7 @@ tree_with_heatmap <- species_heatmap %>%
   insert_left(core_tree, width = 10) %>%
   insert_right(cluster_heatmap) %>%
   insert_right(assembly_heatmap)
+
 
 tree_with_heatmap
 
