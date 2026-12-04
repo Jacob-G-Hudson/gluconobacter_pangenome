@@ -3,8 +3,9 @@
 /*
  * Load modules
  */
-
-include {CORE_GENOME_PHYLOGENY} from './workflows/core_genome_phylogeny.nf'
+include { BAKTA } from './modules/bakta.nf'
+include { CORE_GENOME_PHYLOGENY } from './workflows/core_genome_phylogeny.nf'
+include { BGC_DETECTION } from './workflows/bgc_detection.nf'
 include { BUSCO } from './modules/busco.nf'
 include { SKANI } from './modules/skani.nf'
 
@@ -16,8 +17,23 @@ workflow {
                          .map { row ->
                                 [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
                               }
+
+    // run bakta to annotate genomes
+    BAKTA(per_file_ch, file(params.bakta_db))
+
+    // create channel of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
+    bakta_results_ch = BAKTA.out
+                            .view()
+                            .map {meta, sample_file, bakta_out_dir ->
+                            [meta + [bakta_out_dir: bakta_out_dir], sample_file]
+                            }
+                            .view()
+
     // run core genome phylogeny workflow
-    CORE_GENOME_PHYLOGENY(per_file_ch)
+    CORE_GENOME_PHYLOGENY(bakta_results_ch)
+
+    // run bgc detection workflow
+    BGC_DETECTION(bakta_results_ch, file(params.antismash_db))
 
     //run BUSCO
     BUSCO(per_file_ch, file(params.busco_download_path))
@@ -30,12 +46,12 @@ workflow {
     SKANI(all_file_ch, params.skani_results)
 
     publish:
-    bakta_results = CORE_GENOME_PHYLOGENY.out.bakta
+    bakta_results = BAKTA.out
     orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     iqtree_results = CORE_GENOME_PHYLOGENY.out.iqtree
     busco_results = BUSCO.out
     skani_results = SKANI.out
-
+    antismash_results = BGC_DETECTION.out.antismash
     
     
   
@@ -43,18 +59,21 @@ workflow {
 
 output {
     bakta_results {
-        path './bakta_results'
+        path "./${params.batch}/bakta_results"
     }
     orthofinder_results {
-        path './'
+        path "./${params.batch}/"
     }
     iqtree_results {
-        path './iqtree_results'
+        path "./${params.batch}/iqtree_results"
     }
     busco_results {
-        path './busco_results'
+        path "./${params.batch}/busco_results"
     }
     skani_results {
-        path './skani_results'
+        path "./${params.batch}/skani_results"
+    }
+    antismash_results {
+        path "./${params.batch}/antismash_results"
     }
 }

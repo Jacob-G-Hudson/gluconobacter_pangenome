@@ -3,7 +3,6 @@
 /*
  * Load modules
  */
-include { BAKTA } from '../modules/bakta.nf'
 include { ORTHOFINDER } from '../modules/orthofinder.nf'
 include { MAFFT } from '../modules/mafft.nf'
 include { TRIMAL } from '../modules/trimal.nf'
@@ -12,18 +11,16 @@ include { IQTREE } from '../modules/iqtree.nf'
 workflow CORE_GENOME_PHYLOGENY {
 
     take:
-    per_file_ch
+    bakta_results_ch
 
     main:
-    BAKTA(per_file_ch, file(params.bakta_db))
-
-    // create channel of bakta results for orthofinder
-    bakta_results_ch = BAKTA.out
-                            .map {sample_name, bakta_out_dir -> file("${bakta_out_dir}/${sample_name}.faa")}
+    // make results channel for orthofinder containing all faa files from bakta results
+   bakta_proteome_ch = bakta_results_ch.map {meta, sample_file ->
+                            file("${meta.bakta_out_dir}/${meta.assembly_id}.faa")
+                            }
                             .collect()
-
     // run orthofinder
-    ORTHOFINDER(bakta_results_ch)
+    ORTHOFINDER(bakta_proteome_ch)
 
     // make orthofinder channel for mafft
     orthofinder_results_ch = ORTHOFINDER.out 
@@ -49,7 +46,6 @@ workflow CORE_GENOME_PHYLOGENY {
     IQTREE(TRIMAL.out.collect())
 
     emit:
-    bakta = BAKTA.out
     orthofinder = ORTHOFINDER.out
     iqtree = IQTREE.out
   

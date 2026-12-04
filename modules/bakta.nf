@@ -10,24 +10,12 @@ process BAKTA {
     path bakta_db
     
     output:
-    tuple val(meta.assembly_id), path("${meta.assembly_id}")
+    tuple val(meta), path(sample_file), path("${meta.assembly_id}")
 
     script:
-    // skipped loads of options to speed up run time for troubelshooting
     """
     bakta \
         --db '${bakta_db}' \
-        --skip-trna \
-        --skip-tmrna \
-        --skip-rrna \
-        --skip-ncrna \
-        --skip-ncrna-region \
-        --skip-crispr \
-        --skip-pseudo \
-        --skip-sorf \
-        --skip-gap \
-        --skip-ori \
-        --skip-filter \
         --skip-plot  \
         --gram - \
         --locus-tag ${meta.assembly_id} \

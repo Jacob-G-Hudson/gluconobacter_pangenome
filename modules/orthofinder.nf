@@ -9,7 +9,7 @@ process ORTHOFINDER {
     conda 'bioconda::orthofinder=3.2 conda-forge::brotli-python'
 
     input:
-    path bakta_results_ch
+    path(files) 
 
     output:
     path './orthofinder_results'
