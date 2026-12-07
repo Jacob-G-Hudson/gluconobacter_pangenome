@@ -86,7 +86,7 @@ workflow PIPELINE_INITIALISATION {
     //
 
     channel
-            .fromPath(params.sample_sheet)
+            .fromPath(params.samplesheet)
             .splitCsv(header:true)
             .map { row ->
                 [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
