@@ -24,13 +24,6 @@ workflow GLUCONOBACTERPANGENOMICS {
     outdir
 
     main:
-    // create channels from the input file
-    per_file_ch = channel.fromPath(params.sample_sheet)
-                         .splitCsv(header:true)
-                         .map { row ->
-                                [[assembly_id: row.assembly_id, note: row.note], file(row.path)]
-                             }
-
     // run bakta to annotate genomes
     BAKTA(ch_samplesheet, file(params.bakta_db))
 
@@ -96,7 +89,6 @@ workflow GLUCONOBACTERPANGENOMICS {
     //antismash_results = BGC_DETECTION.out.antismash
 
 }
-
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     THE END
