@@ -22,6 +22,7 @@ process BAKTA {
         --skip-plot  \
         --gram - \
         --locus-tag ${meta.id} \
+        --locus ${meta.id} \
         --prefix ${meta.id} \
         --output ${meta.id} \
         --threads ${task.cpus} \
