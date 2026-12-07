@@ -8,9 +8,12 @@ process BAKTA {
     input:
     tuple val(meta), path(sample_file)
     path bakta_db
-    
+
+    // each file should be its own output
     output:
-    tuple val(meta), path(sample_file), path("${meta.assembly_id}")
+    tuple val(meta), path("${meta.assembly_id}/${meta.assembly_id}.faa"),  emit: faa
+    tuple val(meta), path("${meta.assembly_id}/${meta.assembly_id}.gbff"), emit: gbff
+    tuple val(meta), path("${meta.assembly_id}"),                          emit: bakta
 
     script:
     """
