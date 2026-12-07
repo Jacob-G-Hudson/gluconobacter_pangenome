@@ -13,9 +13,9 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { GLUCONOBACTERPANGENOMICS  } from './workflows/gluconobacterpangenomics'
-include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_gluconobacterpangenomics_pipeline'
-include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_gluconobacterpangenomics_pipeline'
+include { GLUCONOBACTERPANGENOMICS } from './workflows/gluconobacterpangenomics'
+include { PIPELINE_INITIALISATION  } from './subworkflows/local/utils_nfcore_gluconobacterpangenomics_pipeline'
+include { PIPELINE_COMPLETION      } from './subworkflows/local/utils_nfcore_gluconobacterpangenomics_pipeline'
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     NAMED WORKFLOWS FOR PIPELINE
