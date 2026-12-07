@@ -61,9 +61,15 @@ workflow GLUCONOBACTERPANGENOMICS {
     // run antismash
     ANTISMASH(bakta_gbff_ch, file(params.antismash_db))
 
-    // run bigscape
-    BIGSCAPE_BIGSCAPE(ANTISMASH.out.antismash_gbk, file)
+    // create channel with all antismash gbk files together for bigscape
+    antismash_gbk_ch = ANTISMASH.out.antismash_region_gbk.flatMap{_meta, antismash_region_gbk -> antismash_region_gbk}
+                                    .collect()
+                                    .map {region_gbk_files ->
+                                     [[id: "all_assemblies"], region_gbk_files]
+                                     }
 
+    // run bigscape
+    BIGSCAPE_BIGSCAPE(antismash_gbk_ch, params.pfam_db)
 
     def ch_versions = channel.empty()
 
@@ -103,6 +109,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     busco_results         = BUSCO.out.busco
     skani_results         = SKANI.out.skani
     antismash_results     = ANTISMASH.out.antismash
+    bigscape_results      = BIGSCAPE_BIGSCAPE.out.output
 
 }
 /*
