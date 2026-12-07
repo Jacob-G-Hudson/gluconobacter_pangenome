@@ -11,13 +11,13 @@
     path busco_download_path
 
     output:
-    tuple val(meta), path("${meta.assembly_id}"), emit: busco
+    tuple val(meta), path("${meta.id}"), emit: busco
 
     script:
     """
     busco \
         -i ${sample_file} \
-        -o ${meta.assembly_id} \
+        -o ${meta.id} \
         -l acetobacteraceae_odb12.2 \
         -m genome \
         -c ${task.cpus} \

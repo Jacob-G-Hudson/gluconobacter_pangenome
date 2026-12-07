@@ -11,9 +11,9 @@ process BAKTA {
 
     // each file should be its own output
     output:
-    tuple val(meta), path("${meta.assembly_id}/${meta.assembly_id}.faa"),  emit: faa
-    tuple val(meta), path("${meta.assembly_id}/${meta.assembly_id}.gbff"), emit: gbff
-    tuple val(meta), path("${meta.assembly_id}"),                          emit: bakta
+    tuple val(meta), path("${meta.id}/${meta.id}.faa"),  emit: faa
+    tuple val(meta), path("${meta.id}/${meta.id}.gbff"), emit: gbff
+    tuple val(meta), path("${meta.id}"),                          emit: bakta
 
     script:
     """
@@ -21,9 +21,9 @@ process BAKTA {
         --db '${bakta_db}' \
         --skip-plot  \
         --gram - \
-        --locus-tag ${meta.assembly_id} \
-        --prefix ${meta.assembly_id} \
-        --output ${meta.assembly_id} \
+        --locus-tag ${meta.id} \
+        --prefix ${meta.id} \
+        --output ${meta.id} \
         --threads ${task.cpus} \
         '${sample_file}'
     """

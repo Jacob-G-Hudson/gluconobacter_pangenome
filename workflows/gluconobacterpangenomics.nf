@@ -3,14 +3,22 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+// Default modules and subworkflows for nf-core pipelines
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
+
+// Modules I made myself
 include { BAKTA                  } from '../modules/bakta.nf'
-include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
-include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
 include { BUSCO                  } from '../modules/busco.nf'
 include { SKANI                  }  from '../modules/skani.nf'
 include { ANTISMASH              } from '../modules/antismash.nf'
+
+// workflows I made myself
+include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
+include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
+
+// nf-core modules
+include { BIGSCAPE_BIGSCAPE } from '../modules/nf-core/bigscape/bigscape/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,6 +60,9 @@ workflow GLUCONOBACTERPANGENOMICS {
 
     // run antismash
     ANTISMASH(bakta_gbff_ch, file(params.antismash_db))
+
+    // run bigscape
+    BIGSCAPE_BIGSCAPE(ANTISMASH.out.antismash_gbk, file)
 
 
     def ch_versions = channel.empty()

@@ -11,7 +11,8 @@ process ANTISMASH {
     path antismash_db
 
     output:
-    tuple val(meta), path("${meta.assembly_id}"), emit: antismash
+    tuple val(meta), path("${meta.id}"),      emit: antismash
+    tuple val(meta), path("${meta.id}/.gbk"), emit: antismash_gbk
 
     script:
     """
@@ -21,7 +22,7 @@ process ANTISMASH {
     antismash \
         --databases '${antismash_db}' \
         -t bacteria \
-        --output-dir ${meta.assembly_id} \
+        --output-dir ${meta.id} \
         --genefinding-tool none \
         --cpus ${task.cpus} \
         '${sample_file}'
