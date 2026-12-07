@@ -11,7 +11,7 @@ process BIGSCAPE_BIGSCAPE {
         : 'community.wave.seqera.io/library/bigscape_sqlalchemy:d11ab34d38b34cb6'}"
 
     input:
-    tuple val(meta), path(gbk_dir)
+    tuple val(meta), path(gbk_files, stageAs: 'gbk_files/*')
     path pfam_hmm
 
     output:
@@ -31,10 +31,11 @@ process BIGSCAPE_BIGSCAPE {
     fi
 
     bigscape cluster \\
-        --gbk-dir ${gbk_dir} \\
+        --gbk-dir gbk_files/ \\
         --pfam-path ${pfam_file} \\
         --output-dir ${prefix} \\
         --cores ${task.cpus} \\
+        --mibig-version 4.0 \\
         ${args}
 
     if [[ "${pfam_hmm}" == *.gz ]]; then
