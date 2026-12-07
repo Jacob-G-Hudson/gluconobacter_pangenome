@@ -11,43 +11,46 @@ include { IQTREE } from '../modules/iqtree.nf'
 workflow CORE_GENOME_PHYLOGENY {
 
     take:
-    bakta_results_ch
+    bakta_faa_ch
 
     main:
     // make results channel for orthofinder containing all faa files from bakta results
-   bakta_proteome_ch = bakta_results_ch.map {meta, sample_file ->
-                            file("${meta.bakta_out_dir}/${meta.assembly_id}.faa")
-                            }
-                            .collect()
+   bakta_proteome_ch = bakta_faa_ch.map {_meta, bakta_faa ->  file(bakta_faa)}
+                                    .collect()
+                                    .map {faa_files ->
+                                     [[id: "all_assemblies"], faa_files]
+                                     }
+                                    .view()
     // run orthofinder
     ORTHOFINDER(bakta_proteome_ch)
 
     // make orthofinder channel for mafft
-    orthofinder_results_ch = ORTHOFINDER.out 
-                                        .flatMap {orthofinder_results ->
-                                                 files("${orthofinder_results}/**/Single_Copy_Ortholog_Sequences/OG*.fa")
-                                                 }
-                                        .map { orthogroup_file -> 
-                                            tuple([orthogroup_name:orthogroup_file.baseName], orthogroup_file) 
-                                         }
+    orthofinder_results_ch = ORTHOFINDER.out.SCO
+                                        .flatMap{_meta, SCO_dir 
+                                            -> files("${SCO_dir}/OG*.fa")
+                                        }
+                                        .map {orthogroup_file ->
+                                             [[orthogroup_name:orthogroup_file.baseName], orthogroup_file]
+                                        }
 
     //run mafft
     MAFFT(orthofinder_results_ch)
 
-    mafft_results_ch = MAFFT.out
-                            .map { alignment_file -> 
-                                tuple([alignment_name:alignment_file.baseName], file(alignment_file))
-                                }
-
     //run trimal
-    TRIMAL(mafft_results_ch)
+    TRIMAL(MAFFT.out.mafft)
+
+    trimal_results_ch = TRIMAL.out.trimal.map {_meta, trimal_file ->  file(trimal_file)}
+                                    .collect()
+                                    .map {faa_files ->
+                                     [[id: "all_sco_aln_trimmed"], faa_files]
+                                     }
   
     //run iqtree
-    IQTREE(TRIMAL.out.collect())
+    IQTREE(trimal_results_ch)
 
     emit:
-    orthofinder = ORTHOFINDER.out
-    iqtree = IQTREE.out
+    orthofinder = ORTHOFINDER.out.orthofinder
+    iqtree      = IQTREE.out.iqtree
   
 }
 

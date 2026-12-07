@@ -6,11 +6,11 @@ process SKANI{
     conda "bioconda::skani=0.4.0"
 
     input:
-    path all_files
+    tuple val(meta), path(all_files)
     val output_file
 
     output:
-    path output_file
+    tuple val(meta), path(output_file), emit: skani
 
     script:
     """
@@ -19,7 +19,8 @@ process SKANI{
         -t ${task.cpus} \
         -o ${output_file} \
         --medium \
-        --full-matrix 
+        -E \
+        --min-af 0 \
     """
     
 }

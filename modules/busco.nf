@@ -11,7 +11,7 @@
     path busco_download_path
 
     output:
-    tuple val(meta), path("${meta.assembly_id}")
+    tuple val(meta), path("${meta.assembly_id}"), emit: busco
 
     script:
     """

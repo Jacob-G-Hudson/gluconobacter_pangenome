@@ -9,7 +9,7 @@
     tuple val(meta), path(orthogroup_file)
 
     output:
-    path "${meta.orthogroup_name}.aln"
+    tuple val(meta), path("${meta.orthogroup_name}.aln"), emit: mafft
 
     script:
     """

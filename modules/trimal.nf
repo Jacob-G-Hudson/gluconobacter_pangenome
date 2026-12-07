@@ -9,12 +9,12 @@
     tuple val(meta), path(alignment_file)
 
     output:
-    path "${meta.alignment_name}_trimmed.aln"
+    tuple val(meta), path("${meta.orthogroup_name}_trimmed.aln"), emit: trimal
 
     script:
     """
     trimal -in ${alignment_file} \
-           -out ${meta.alignment_name}_trimmed.aln \
+           -out ${meta.orthogroup_name}_trimmed.aln \
            -automated1
     """
  }

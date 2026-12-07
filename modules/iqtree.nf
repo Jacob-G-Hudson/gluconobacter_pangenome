@@ -6,10 +6,10 @@
     conda 'bioconda::iqtree=3.1.4'
 
     input:
-    path 'alignments/*'
+    tuple val(meta), path('alignments/*')
 
     output:
-    path "core_genome_tree.treefile"
+    tuple val(meta), path("core_genome_tree.treefile"), emit: iqtree
 
     script:
     """
