@@ -89,7 +89,7 @@ workflow PIPELINE_INITIALISATION {
             .fromPath(params.samplesheet)
             .splitCsv(header:true)
             .map { row ->
-                [[id: row.id, note: row.note], file(row.path)]
+                [[id: row.assembly_id, note: row.note], file(row.path)]
             }
             .set { ch_samplesheet }
 
