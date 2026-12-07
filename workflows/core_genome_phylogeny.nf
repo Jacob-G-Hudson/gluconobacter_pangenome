@@ -20,7 +20,7 @@ workflow CORE_GENOME_PHYLOGENY {
                                     .map {faa_files ->
                                      [[id: "all_assemblies"], faa_files]
                                      }
-                                    .view()
+                                     
     // run orthofinder
     ORTHOFINDER(bakta_proteome_ch)
 
