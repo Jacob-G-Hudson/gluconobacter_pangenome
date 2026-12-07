@@ -38,10 +38,11 @@ workflow GLUCONOBACTERPANGENOMICS {
    // BGC_DETECTION(bakta_gbff_ch, file(params.antismash_db))
 
     //run BUSCO
-    BUSCO(per_file_ch, file(params.busco_download_path))
+    BUSCO(ch_samplesheet, file(params.busco_download_path))
 
-    // create channel with all paths togetherfor skani
-    all_file_ch = per_file_ch.map { _meta, all_files -> all_files }
+    // create channel with all paths together for skani
+    // TODO check if this needs to be moved to main.nf
+    all_file_ch = ch_samplesheet.map { _meta, all_files -> all_files }
                              .collect()
                              .map { all_files -> [[id: "all_assemblies"], all_files] }
 
@@ -80,13 +81,13 @@ workflow GLUCONOBACTERPANGENOMICS {
             newLine: true
         )
     emit:
-    versions       = ch_versions                 // channel: [ path(versions.yml) ]
-    bakta_results       = BAKTA.out.bakta
+    versions              = ch_versions                 // channel: [ path(versions.yml) ]
+    bakta_results         = BAKTA.out.bakta
     //orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
-    busco_results       = BUSCO.out.busco
-    skani_results       = SKANI.out.skani
-    //antismash_results = BGC_DETECTION.out.antismash
+    busco_results         = BUSCO.out.busco
+    skani_results         = SKANI.out.skani
+    //antismash_results   = BGC_DETECTION.out.antismash
 
 }
 /*
