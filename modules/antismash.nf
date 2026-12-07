@@ -11,12 +11,12 @@ process ANTISMASH {
     path antismash_db
 
     output:
-    tuple val(meta), path(sample_file), path("${meta.assembly_id}")
+    tuple val(meta), path("${meta.assembly_id}"), emit: antismash
 
     script:
     """
-    command -v hmmscan
-    hmmscan -h | head -n 2
+    #command -v hmmscan
+    #hmmscan -h | head -n 2
 
     antismash \
         --databases '${antismash_db}' \
@@ -24,6 +24,6 @@ process ANTISMASH {
         --output-dir ${meta.assembly_id} \
         --genefinding-tool none \
         --cpus ${task.cpus} \
-        '${meta.bakta_out_dir}/${meta.assembly_id}.gbff'
+        '${sample_file}'
     """
 }

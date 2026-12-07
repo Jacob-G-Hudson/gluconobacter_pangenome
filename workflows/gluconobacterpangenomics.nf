@@ -10,6 +10,7 @@ include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
 include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
 include { BUSCO                  } from '../modules/busco.nf'
 include { SKANI                  }  from '../modules/skani.nf'
+include { ANTISMASH              } from '../modules/antismash.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,6 +50,9 @@ workflow GLUCONOBACTERPANGENOMICS {
     // run skANI
     SKANI(all_file_ch, params.skani_results)
 
+    // run antismash
+    ANTISMASH(bakta_gbff_ch, file(params.antismash_db))
+
 
     def ch_versions = channel.empty()
 
@@ -87,7 +91,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
     busco_results         = BUSCO.out.busco
     skani_results         = SKANI.out.skani
-    //antismash_results   = BGC_DETECTION.out.antismash
+    antismash_results     = ANTISMASH.out.antismash
 
 }
 /*
