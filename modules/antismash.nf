@@ -11,14 +11,12 @@ process ANTISMASH {
     path antismash_db
 
     output:
-    tuple val(meta), path("${meta.id}"),      emit: antismash
-    tuple val(meta), path("${meta.id}/.gbk"), emit: antismash_gbk
+    tuple val(meta), path("${meta.id}"),                emit: antismash
+    tuple val(meta), path("${meta.id}/${meta.id}.gbk"), emit: antismash_gbk
+    tuple val(meta), path("${meta.id}/*region*.gbk"),   emit: antismash_region_gbk
 
     script:
     """
-    #command -v hmmscan
-    #hmmscan -h | head -n 2
-
     antismash \
         --databases '${antismash_db}' \
         -t bacteria \
