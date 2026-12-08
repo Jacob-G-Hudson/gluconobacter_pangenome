@@ -9,15 +9,17 @@ process SKANI{
     tuple val(meta), path(all_files)
 
     output:
-    tuple val(meta), path('skani_ani_af_table.tsv'), emit: skani
+    tuple val(meta), path("${prefix}.tsv"), emit: skani
+    tuple val("${task.process}"), val('skani'), eval("skani --version | sed 's/skani //'"), topic: versions, emit: versions_skani
 
     script:
     def args = task.ext.args ?: ''
+    prefix   = task.ext.prefix ?: "skani_ani_af_table"
     """
     skani triangle \
         ./*fna \
         -t ${task.cpus} \
-        -o 'skani_ani_af_table.tsv' \
+        -o '${prefix}.tsv' \
         --medium \
         -E \
         --min-af 0 \

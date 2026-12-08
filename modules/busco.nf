@@ -10,14 +10,18 @@
     tuple val(meta), path(sample_file)
 
     output:
-    tuple val(meta), path("${meta.id}"), emit: busco
+    tuple val(meta), path("${prefix}"), emit: busco
+    tuple val("${task.process}"), val('busco'), eval("busco --version | sed 's/busco //'"), topic: versions, emit: versions_busco
+
 
     script:
     def args = task.ext.args ?: ''
+    prefix   = task.ext.prefix ?: "${meta.id}"
+
     """
     busco \
         -i ${sample_file} \
-        -o ${meta.id} \
+        -o ${prefix} \
         -l acetobacteraceae_odb12.2 \
         -m genome \
         -c ${task.cpus} \
