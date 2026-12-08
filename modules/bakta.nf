@@ -21,13 +21,13 @@ process BAKTA {
         --db '${bakta_db}' \
         --skip-plot  \
         --gram - \
-        --locus-tag ${meta.id} \
-        --locus ${meta.id} \
-        --genus ${meta.genus} \
-        --species ${meta.species} \
-        --strain ${meta.strain} \
-        --prefix ${meta.id} \
-        --output ${meta.id} \
+        --locus-tag '${meta.id}' \
+        --locus '${meta.id}' \
+        --genus '${meta.genus}' \
+        --species '${meta.species}' \
+        --strain '${meta.strain}' \
+        --prefix '${meta.id}' \
+        --output '${meta.id}' \
         --threads ${task.cpus} \
         '${sample_file}'
     """
