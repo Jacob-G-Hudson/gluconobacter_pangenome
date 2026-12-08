@@ -45,11 +45,11 @@ metadata_full <- raw_metadata %>%
 
 
 # Save out  sample sheets ------------------------------------------------------
-write.csv(x         = metadata,
+write.csv(x         = metadata_full,
           file      = out_full,
           row.names = FALSE)
 
-write.csv(x         = metadata[metadata[, "accession"] %in% test_strains, ],
+write.csv(x         = metadata_full[metadata_full[, "accession"] %in% test_strains, ],
           file      = out_test,
           row.names = FALSE)
 
