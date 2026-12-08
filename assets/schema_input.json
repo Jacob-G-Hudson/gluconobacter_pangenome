@@ -1,33 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Jacob-G-Hudson/gluconobacterpangenomics/master/assets/schema_input.json",
-  "title": "Jacob-G-Hudson/gluconobacterpangenomics pipeline - params.input schema",
-  "description": "Schema for the file provided with params.input",
+  "$id": "https://raw.githubusercontent.com/Jacob-G-Hudson/gluconobacter_pangenome/master/assets/schema_input.json",
+  "title": "Jacob-G-Hudson/gluconobacter_pangenome pipeline - params.input schema",
+  "description": "Schema for the samplesheet provided in test.config",
   "type": "array",
   "items": {
     "type": "object",
     "properties": {
-      "sample": {
+      "accession": {
         "type": "string",
         "pattern": "^\\S+$",
-        "errorMessage": "Sample name must be provided and cannot contain spaces",
+        "errorMessage": "accession must be provided and cannot contain spaces",
         "meta": ["id"]
       },
-      "fastq_1": {
+      "organism_name": {
         "type": "string",
-        "format": "file-path",
-        "exists": true,
-        "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-        "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+        "pattern": "^\\S.*$",
+        "errorMessage": "organism_name must be provided and cannot contain spaces",
+        "meta": ["organism_name"]
       },
-      "fastq_2": {
+      "full_species": {
+        "type": "string",
+        "pattern": "^\\S.*$",
+        "errorMessage": "full_species must be provided and cannot contain spaces",
+        "meta": ["full_species"]
+      },
+      "genus": {
+        "type": "string",
+        "pattern": "^\\S+$",
+        "errorMessage": "genus must be provided and cannot contain spaces",
+        "meta": ["genus"]
+      },
+      "species": {
+        "type": "string",
+        "pattern": "^\\S+$",
+        "errorMessage": "species must be provided and cannot contain spaces",
+        "meta": ["species"]
+      },
+      "strain": {
+        "type": "string",
+        "pattern": "^\\S.*$",
+        "errorMessage": "strain must be provided and cannot contain spaces",
+        "meta": ["strain"]
+      },
+      "level": {
+        "type": "string",
+        "enum": ["Complete Genome", "Chromosome", "Scaffold", "Contig"],
+        "errorMessage": "level must be provided and be in Complete Genome, Chromosome, Scaffold, Contig",
+        "meta": ["level"]
+      },
+      "full_path": {
         "type": "string",
         "format": "file-path",
         "exists": true,
-        "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-        "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+        "pattern": "^.*\\.(fna|fasta)$",
+        "errorMessage": "full_path must be provided and be a valid file path with extension '.fna' or '.fasta'",
       }
     },
-    "required": ["sample", "fastq_1"]
+    "required": ["accession", "full_path", "organism_name", "full_species", "genus", "species", "strain", "level"]
   }
 }

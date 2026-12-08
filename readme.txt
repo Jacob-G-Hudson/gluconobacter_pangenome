@@ -4,19 +4,19 @@ Author: Jacob Hudson
 Steps
 - Setup github - done
 - Download genomes from genbank - done
-- Setup Nextflow
+- Setup Nextflow  - done
 - Check assembly quality
---  BUSCO
+--  BUSCO  - done
 --  CheckM/CheckM2
 --  Contamination
-- Re-annotate with bakta
-- Identify appropriate outgroup
-- Build pangenome with orthofinder
-- Calculate pairwise ANI values
-- Calculate pairwise dDDH values
-- Make core genome phylogeny
-- Run antiSMASH
-- Run Bigslice (etc) to cluster secondary metabolite groups
+- Re-annotate with bakta  - done
+- Identify appropriate outgroup  - done
+- Build pangenome with orthofinder  - done
+- Calculate pairwise ANI values  - done
+- Calculate pairwise dDDH values - can't do
+- Make core genome phylogeny  - done
+- Run antiSMASH  - done
+- Run Bigslice (etc) to cluster secondary metabolite groups  - done
 
 Some other potential ideas
 - identify other DNA features
@@ -26,6 +26,19 @@ Some other potential ideas
 -- transposons
 - identify virulence factors
 - predict antibiotic resistance
+
+TODO 
+- replace my modules with nf-core versions
+-- do last to make sure I have learned everything
+- move BGC detection into its own workflow
+- continue throuh nf-core tutorial 
+-- input validation etc
+-- section on building an nf-core module would be great
+- make profile for running full dataset instead of editing test.conf
+- edit modules to use the process definitions in base.config.nf
+- rebuild create_sample_sheet.R - done 
+- Move to the markdown.md file
+
 
 
 

@@ -86,14 +86,9 @@ workflow PIPELINE_INITIALISATION {
     //
 
     channel
-            .fromPath(params.samplesheet)
-            .splitCsv(header:true)
-            .map { row ->
-                [[id: row.accession, organism_name: row.organism_name, full_species: row.full_species,
-                  genus: row.genus, species: row.species, strain: row.strain, level: row.level], file(row.full_path)]
-            }
+        .fromList(samplesheetToList(params.samplesheet, "${projectDir}/assets/schema_input.json"))
             .set { ch_samplesheet }
-
+            
     emit:
     samplesheet = ch_samplesheet
     versions    = ch_versions
