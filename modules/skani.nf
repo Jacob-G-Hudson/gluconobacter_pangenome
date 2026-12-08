@@ -7,17 +7,17 @@ process SKANI{
 
     input:
     tuple val(meta), path(all_files)
-    val output_file
 
     output:
-    tuple val(meta), path(output_file), emit: skani
+    tuple val(meta), path('skani_ani_af_table.tsv'), emit: skani
 
     script:
+    def args = task.ext.args ?: ''
     """
     skani triangle \
         ./*fna \
         -t ${task.cpus} \
-        -o ${output_file} \
+        -o 'skani_ani_af_table.tsv' \
         --medium \
         -E \
         --min-af 0 \

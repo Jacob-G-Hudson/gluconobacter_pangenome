@@ -7,7 +7,6 @@ process BAKTA {
 
     input:
     tuple val(meta), path(sample_file)
-    path bakta_db
 
     // each file should be its own output
     output:
@@ -16,9 +15,9 @@ process BAKTA {
     tuple val(meta), path("${meta.id}"),                          emit: bakta
 
     script:
+    def args = task.ext.args ?: ''
     """
     bakta \
-        --db '${bakta_db}' \
         --skip-plot  \
         --gram - \
         --locus-tag '${meta.id}' \
@@ -29,6 +28,7 @@ process BAKTA {
         --prefix '${meta.id}' \
         --output '${meta.id}' \
         --threads ${task.cpus} \
-        '${sample_file}'
+        $args \
+        '${sample_file}' 
     """
 }

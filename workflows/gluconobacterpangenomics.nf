@@ -15,7 +15,7 @@ include { ANTISMASH              } from '../modules/antismash.nf'
 
 // workflows I made myself
 include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
-include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
+//include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
 
 // nf-core modules
 include { BIGSCAPE_BIGSCAPE } from '../modules/nf-core/bigscape/bigscape/main'
@@ -34,7 +34,7 @@ workflow GLUCONOBACTERPANGENOMICS {
 
     main:
     // run bakta to annotate genomes
-    BAKTA(ch_samplesheet, file(params.bakta_db))
+    BAKTA(ch_samplesheet)
 
     // Create channels of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
     bakta_faa_ch  = BAKTA.out.faa
@@ -47,7 +47,7 @@ workflow GLUCONOBACTERPANGENOMICS {
    // BGC_DETECTION(bakta_gbff_ch, file(params.antismash_db))
 
     //run BUSCO
-    BUSCO(ch_samplesheet, file(params.busco_download_path))
+    BUSCO(ch_samplesheet)
 
     // create channel with all paths together for skani
     // TODO check if this needs to be moved to main.nf
@@ -56,10 +56,10 @@ workflow GLUCONOBACTERPANGENOMICS {
                              .map { all_files -> [[id: "all_assemblies"], all_files] }
 
     // run skANI
-    SKANI(all_file_ch, params.skani_results)
+    SKANI(all_file_ch)
 
     // run antismash
-    ANTISMASH(bakta_gbff_ch, file(params.antismash_db))
+    ANTISMASH(bakta_gbff_ch)
 
     // create channel with all antismash gbk files together for bigscape
     antismash_gbk_ch = ANTISMASH.out.antismash_region_gbk.flatMap{_meta, antismash_region_gbk -> antismash_region_gbk}
@@ -69,7 +69,7 @@ workflow GLUCONOBACTERPANGENOMICS {
                                      }
 
     // run bigscape
-    BIGSCAPE_BIGSCAPE(antismash_gbk_ch, params.pfam_db)
+    BIGSCAPE_BIGSCAPE(antismash_gbk_ch)
 
     def ch_versions = channel.empty()
 

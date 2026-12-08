@@ -12,7 +12,6 @@ process BIGSCAPE_BIGSCAPE {
 
     input:
     tuple val(meta), path(gbk_files, stageAs: 'gbk_files/*')
-    path pfam_hmm
 
     output:
     tuple val(meta), path("${prefix}"), emit: output
@@ -24,23 +23,13 @@ process BIGSCAPE_BIGSCAPE {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    def pfam_file = pfam_hmm.name.endsWith('.gz') ? pfam_hmm.baseName : pfam_hmm
     """
-    if [[ "${pfam_hmm}" == *.gz ]]; then
-        python -c "import gzip, shutil; shutil.copyfileobj(gzip.open('${pfam_hmm}', 'rb'), open('${pfam_file}', 'wb'))"
-    fi
-
     bigscape cluster \\
         --gbk-dir gbk_files/ \\
-        --pfam-path ${pfam_file} \\
         --output-dir ${prefix} \\
         --cores ${task.cpus} \\
         --mibig-version 4.0 \\
         ${args}
-
-    if [[ "${pfam_hmm}" == *.gz ]]; then
-        rm -f ${pfam_file}
-    fi
     """
 
     stub:

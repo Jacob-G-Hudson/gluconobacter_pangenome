@@ -8,12 +8,12 @@
 
     input:
     tuple val(meta), path(sample_file)
-    path busco_download_path
 
     output:
     tuple val(meta), path("${meta.id}"), emit: busco
 
     script:
+    def args = task.ext.args ?: ''
     """
     busco \
         -i ${sample_file} \
@@ -22,6 +22,6 @@
         -m genome \
         -c ${task.cpus} \
         --offline \
-        --download_path '${busco_download_path}' 
+        $args
     """
 }
