@@ -10,6 +10,8 @@ test_results/
 work/
 *.log*
 
+.Rhistory
+
 # Bits from nf-core template
 .nextflow*
 work/
