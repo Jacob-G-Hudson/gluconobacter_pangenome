@@ -90,7 +90,7 @@ workflow PIPELINE_INITIALISATION {
             .splitCsv(header:true)
             .map { row ->
                 [[id: row.accession, organism_name: row.organism_name, full_species: row.full_species,
-                  genus: row.genus, species: row.species, strain: row.strain, level: row.level], file(row.path)]
+                  genus: row.genus, species: row.species, strain: row.strain, level: row.level], file(row.full_path)]
             }
             .set { ch_samplesheet }
 
