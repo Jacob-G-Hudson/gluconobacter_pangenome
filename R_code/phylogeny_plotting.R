@@ -7,6 +7,7 @@
 #- have a look at accessory genome size within gluconobacters, if it is large
 #  then maybe that implies pariesiw ANI is not great, as we may have plasmids doign it.
 #  Would be interested to run platon and remove all the plasmids, then run skani on just the chromosome
+# - map secondary metabolite clusters to phylogeny
 
 # Dependencies ----
 library(tidyverse)
@@ -19,17 +20,38 @@ library(colorspace)     # Color adjustment functions
 
 
 # Options ----
-ani_file               <- "./results/skani_results/skani_ani_matrix.tsv"
-treefile               <- "./results/iqtree_results/core_genome_tree.treefile"
-ncbi_metadata_file     <- "./raw_data/genomes/NCBI_gluconobacter/gluconobacter_metadata.tsv"
-outgroup_metadata_file <- "./raw_data/genomes/outgroup/outgroup_metadata.tsv"
-unknown_metadata_file  <- "./raw_data/genomes/unknown_genome/unknown_metadata.tsv"
+ani_file               <- "./results/full/skani/skani_ani_af_table.tsv"
+treefile               <- "./results/full/iqtree_results/core_genome_tree.treefile"
+bigscape_dir           <- "./results/full/bigscape/"
+samplesheet_file       <- "./raw_data/sample_sheet_full.csv"
 
 A4_width  <- 21 - 2.54 - 2.54
 A4_height <- 29.7 - 2.54 - 2.54
  
-figures_dir <- "./results/figures"
+figures_dir <- "./results/full/figures"
 
+
+# Load metadata ----
+strain_metadata <- read.csv(file = samplesheet_file) %>%
+  mutate(file_name = paste0("./", sub(".*/", "", full_path))) # Allows matching with skani output
+
+metadata_summary <- strain_metadata %>%
+  group_by(genus, species) %>%
+  summarise(n = n())
+
+## Get some statistics
+strain_summary <- strain_metadata %>%
+  group_by(full_species, level) %>%
+  summarise(n = n()) %>%
+  pivot_wider(names_from = level,
+              values_from = n) 
+
+write.csv(x = strain_summary,
+          file = "./results/figures/strain_summaries.csv",
+          row.names = FALSE,
+          quote = FALSE)
+
+## Make colour pallette
 species_palette <- c("#4477AA", "#EE6677", "#228833", "#CCBB44",
                      "#66CCEE", "#AA3377", "#EE8866", "#999933",
                      "#332288", "#44AA99", "#882255", "#88CCEE",
@@ -38,69 +60,53 @@ species_palette <- c("#4477AA", "#EE6677", "#228833", "#CCBB44",
 
 names(species_palette) <- sub("Gluconobacter", "G.", unique(strain_metadata$full_species))
 
-# Compile metadata ----
-## Load data
-ncbi_metadata     <- read.delim(ncbi_metadata_file)
-outgroup_metadata <- read.delim(outgroup_metadata_file)
-unknown_metadata  <- read.delim(unknown_metadata_file)
-
-## Compile together
-strain_metadata <- bind_rows(ncbi_metadata, outgroup_metadata, unknown_metadata) %>%
-  mutate(Organism.Name = sub("uncultured ", "", Organism.Name),
-         full_species = sub("^(\\S+\\s+\\S+).*", "\\1", Organism.Name)) %>%
-  separate_wider_delim(cols = full_species,
-                       names = c("genus", "species"),
-                       delim = " ",
-                       too_few = "align_start",
-                       cols_remove = FALSE) %>%
-  mutate(species = case_when(is.na(species) ~ "MB",
-                             species == "sp." ~ NA,
-                             .default = species))
-
-metadata_summary <- strain_metadata %>%
-  group_by(genus, species) %>%
-  summarise(n = n())
-
-## Get some statistics
-strain_summary <- strain_metadata %>%
-  group_by(full_species, Assembly.Level) %>%
-  summarise(n = n()) %>%
-  pivot_wider(names_from = Assembly.Level,
-              values_from = n) 
-
-write.csv(x = strain_summary,
-          file = "./results/figures/strain_summaries.csv",
-          row.names = FALSE,
-          quote = FALSE)
 
 # ANI analysis ----
 ## Load data ----
 raw_ani <- read.delim(file = ani_file,
                       sep  = "\t",
-                      skip = 1,
-                      header = FALSE) %>%
-  mutate(V1 = sub(".fna$", "", V1),
-         V1 = sub("^./", "", V1),
-         V1 = sub("^([^_]*_[^_]*)_.*$", "\\1", V1))
+                      header = TRUE) %>%
+  left_join(strain_metadata %>%
+              transmute(file_name = file_name,
+                        ref_accession = accession), 
+            by = c("Ref_file" = "file_name")) %>%
+  left_join(strain_metadata %>%
+              transmute(file_name = file_name,
+                        query_accession = accession), 
+            by = c("Query_file" = "file_name"))
 
+## Rename my data from skani
+ani_values <- raw_ani %>%
+  select(query_accession,
+         ref_accession,
+         ANI,
+         Align_fraction_ref,
+         Align_fraction_query) %>%
+  rename(ref_align_query = Align_fraction_ref,
+         query_align_ref = Align_fraction_query)
 
-genomes <- raw_ani[, "V1"]
+## Make values symetrical 
+ani_symmetric <- bind_rows(ani_values,
+                           ani_values %>%
+                             rename(query_accession = ref_accession,
+                                    ref_accession   = query_accession,
+                                    query_align_ref = ref_align_query,
+                                    ref_align_query = query_align_ref)) %>%
+  distinct(query_accession,
+           ref_accession,
+           .keep_all = TRUE)
 
-colnames(raw_ani) <- c("genome", genomes)
-
-ani_long_format <- raw_ani %>%
-  mutate() %>%
-  pivot_longer(cols = -genome,
-               names_to = "genome_2",
-               values_to = "ANI") %>%
-  rename(genome_1 = genome) %>%
-  mutate(ANI = case_when(ANI == 0.00 ~ NA,
-                         .default = ANI)) %>%
-  filter(genome_1 != genome_2)
+## Include all possible genome comparisons
+ani_complete <- expand_grid(query_accession = unique(strain_metadata$accession),
+                            ref_accession   = unique(strain_metadata$accession)) %>%
+  filter(query_accession != ref_accession) %>%
+  left_join(ani_symmetric,
+            by = c("query_accession",
+                   "ref_accession"))
 
 ## Plot ANI distribution ----
 ### Find species cutoff ----
-species_cutoff <- ani_long_format %>%
+species_cutoff <- ani_complete %>%
   filter(ANI <= 95 &
          ANI >= 90) %>%
   group_by(ANI) %>%
@@ -110,20 +116,33 @@ species_cutoff <- ani_long_format %>%
 species_cutoff <- 92.05
 
 ### Plot ----
-ani_distribution <- ggplot(data = ani_long_format,
+ani_distribution <- ggplot(data = ani_complete,
                            mapping = aes(x = ANI)) +
   geom_histogram(binwidth = 0.05) +
   geom_vline(xintercept = species_cutoff,
              linetype = "dashed") +
   scale_x_continuous(expand = c(0, 0),
-                     breaks = c(seq(80, 100, 5), species_cutoff)) +
+                     breaks = c(seq(75, 100, 5), species_cutoff)) +
   scale_y_continuous(expand = c(0, 0)) +
-  coord_cartesian(xlim = c(83, 100.1),
-                  ylim = c(0, 300)) +
+  coord_cartesian(xlim = c(75, 100.1),
+                  ylim = c(0, 700)) +
   theme_bw() +
   theme(text = element_text(size = 8))
 
 ani_distribution
+
+ani_distribution_raw <- ggplot(data = raw_ani,
+                               mapping = aes(x = ANI)) +
+  geom_histogram(binwidth = 0.05) +
+  geom_vline(xintercept = species_cutoff,
+             linetype = "dashed") +
+  scale_x_continuous(expand = c(0, 0),
+                     breaks = c(seq(75, 100, 5), species_cutoff)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  coord_cartesian(xlim = c(75, 100.1),
+                  ylim = c(0, 700)) +
+  theme_bw() +
+  theme(text = element_text(size = 8))
 
 ggsave(filename = "ani_distribution.png",
        plot     = ani_distribution,
@@ -132,7 +151,7 @@ ggsave(filename = "ani_distribution.png",
        height   = A4_height/4,
        units    = "cm")
 
-## Make netowrk ----
+## Make network ----
 ani_network <-  as_tbl_graph(ani_long_format %>%
                                mutate(ANI = case_when(ANI <= species_cutoff ~ NA,
                                                       .default = ANI)),
