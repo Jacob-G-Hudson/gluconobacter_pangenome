@@ -38,7 +38,7 @@
         "meta": ["species"]
       },
       "strain": {
-        "type": "string",
+        "type": ["string", "number"],
         "pattern": "^\\S.*$",
         "errorMessage": "strain must be provided and cannot contain spaces",
         "meta": ["strain"]
