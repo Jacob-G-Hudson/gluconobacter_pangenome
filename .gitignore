@@ -11,3 +11,5 @@ data/
 work/
 *.log*
 .Rproj.user
+
+.Rhistory
