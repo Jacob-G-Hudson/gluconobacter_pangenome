@@ -4,6 +4,8 @@
 
 process ANTISMASH {
 
+    label 'process_low'
+
     conda 'bioconda::antismash=8.0.4'
 
     input:

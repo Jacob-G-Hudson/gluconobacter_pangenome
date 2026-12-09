@@ -3,6 +3,8 @@
  */
 process SKANI{
 
+    label 'process_max'
+
     conda "bioconda::skani=0.4.0"
 
     input:

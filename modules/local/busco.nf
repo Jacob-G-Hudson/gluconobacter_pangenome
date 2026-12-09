@@ -4,6 +4,8 @@
 
  process BUSCO {
 
+    label 'process_low'
+
     conda "bioconda::busco=6.1.0"
 
     input:

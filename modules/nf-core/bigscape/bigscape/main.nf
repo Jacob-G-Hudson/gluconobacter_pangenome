@@ -3,7 +3,7 @@
 
 process BIGSCAPE_BIGSCAPE {
     tag "${meta.id}"
-    label 'process_medium'
+    label 'process_max'
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container

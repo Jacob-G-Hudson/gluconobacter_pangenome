@@ -3,6 +3,8 @@
 */
 process BAKTA {
 
+    label 'process_low'
+
     conda 'bioconda::bakta=1.12.2'
 
     input:
