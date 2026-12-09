@@ -30,12 +30,12 @@ Some other potential ideas
 TODO 
 - replace my modules with nf-core versions
 -- do last to make sure I have learned everything
-- move BGC detection into its own workflow
+- move BGC detection into its own workflow - done
 - continue throuh nf-core tutorial - done
 -- input validation etc - done
 -- section on building an nf-core module would be great - done
-- make profile for running full dataset instead of editing test.conf
-- edit modules to use the process definitions in base.config.nf
+- make profile for running full dataset instead of editing test.conf -done
+- edit modules to use the process definitions in base.config.nf -done
 - rebuild create_sample_sheet.R - done 
 - Move to the markdown.md file
 
