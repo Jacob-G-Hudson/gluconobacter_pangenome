@@ -1,8 +1,6 @@
-# Jacob-G-Hudson/gluconobacterpangenomics
-
 ## Introduction
 
-**Jacob-G-Hudson/gluconobacterpangenomics** is a bioinformatics pipeline for examining the distribution of biosynthetic gene clusters (BGCs) across bacterial species. Any number of .fna files can be given, which are then used to generate species clusters from average nucleotide identiy, and clusters of BGCs. These are both then compared to a core-genome phylogeny.
+This is a bioinformatics pipeline for examining the distribution of biosynthetic gene clusters (BGCs) across bacterial species. Any number of .fna files can be given, which are then used to generate species clusters from average nucleotide identiy, and clusters of BGCs. These are both then compared to a core-genome phylogeny.
 
 ![Pipeline workflow schematic](docs/images/metro_map.svg)
 
@@ -45,11 +43,16 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 
 ## TODO 
 - Include contamination checks
-- 
+- Finish documentation
+- Develop plasmid decection, clustering and distribution workflow
+- Detection of prophages
+- Detection of AMR 
+- Detection of virulence factors
+
 
 ## Credits
 
-Jacob-G-Hudson/gluconobacterpangenomics was originally written by Jacob Hudson.
+Jacob-G-Hudson/gluconobacter_pangenome was originally written by Jacob Hudson.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
