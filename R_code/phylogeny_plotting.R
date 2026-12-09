@@ -28,9 +28,8 @@ samplesheet_file       <- "./raw_data/sample_sheet_full.csv"
 A4_width  <- 21 - 2.54 - 2.54
 A4_height <- 29.7 - 2.54 - 2.54
  
-figures_dir <- "./results/full/figures"
+figures_dir <- "./results/full/figures/"
 
-# Functions ----
 # Functions ----
 delim_read <- function(file, skip = 0, sep = ",", ...){
   
@@ -84,7 +83,7 @@ strain_summary <- strain_metadata %>%
               values_from = n) 
 
 write.csv(x = strain_summary,
-          file = "./results/figures/strain_summaries.csv",
+          file = paste0(figures_dir, "strain_summarises.csv"),
           row.names = FALSE,
           quote = FALSE)
 
@@ -97,6 +96,102 @@ species_palette <- c("#4477AA", "#EE6677", "#228833", "#CCBB44",
 
 names(species_palette) <- sub("Gluconobacter", "G.", unique(strain_metadata$full_species))
 
+# Plot phylogeny ----
+## Load tree ----
+raw_core_tree <- read.newick(file = treefile)
+
+### Add metadata
+core_treedata <- raw_core_tree %>%
+  root(outgroup = "GCF_000021325.1",
+       resolve.root = TRUE) %>%
+  as_tibble() %>%
+  left_join(strain_metadata,
+            by = c("label" = "accession")) %>%
+  left_join(ani_clusters,
+            by = c("label" = "name")) %>%
+  as.treedata() #%>%
+ # drop.tip(tip = "GCF_000021325.1")
+
+#View(as_tibble(core_treedata))
+
+### Plot 
+### NB simplest solution to breaking axis is to crop manually afterwards
+### TODO add branch support values etc
+core_tree <- ggtree(tr = core_treedata,
+                    layout = "rect",
+                    x      = "length") +
+  #  geom_tippoint(mapping = aes(color = full_species),
+  #                show.legend = FALSE) +
+  geom_tiplab(align = TRUE,
+              linetype = "dashed",
+              mapping = aes(color = cluster),
+              show.legend = FALSE) +
+  scale_color_manual(values = cluster_pallet) +
+  scale_x_continuous(breaks = seq(0, 1.4, 0.1),
+                     expand = c(0, 0)) +
+  coord_cartesian(xlim = c(0, 0.38)) +
+  theme_tree2()
+
+### Get order of tips for other plots
+phylogeny_order <- core_tree$data %>%
+  filter(isTip) %>%
+  arrange(y) %>%
+  pull(label)
+
+# Make heat map of species in metadata ----
+species_heatmap_data <- strain_metadata %>%
+  select(accession, full_species) %>%
+  mutate(metric = "full_species",
+         accession = factor(accession, levels = phylogeny_order)) %>%
+  mutate(full_species = sub("Gluconobacter", "G.", full_species),
+         full_species = case_when(full_species == "G. sp." ~ NA,
+                                  .default = full_species))
+
+species_heatmap <- ggplot(data = species_heatmap_data , 
+                          mapping = aes(x = metric,
+                                        y = accession,
+                                        fill = full_species)) +
+  geom_tile(show.legend = TRUE) +
+  scale_y_discrete(position = "right") +
+  scale_fill_manual(values = species_palette,
+                    na.value = "white",
+                    name     = "Reported Species") +
+  theme(axis.text.y = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8)) +
+  guides(fill = guide_legend(ncol = 1))
+
+# Make heatmap of assembly status ----
+assembly_palette <- c("Complete Genome" = "#252525",
+                      "Chromosome"      = "#737373",
+                      "Scaffold"        = "#BDBDBD",
+                      "Contig"          = "#E5E5E5")
+
+assembly_heatmap_data <- strain_metadata %>%
+  select(accession, level) %>%
+  mutate(metric = "level",
+         accession = factor(accession, levels = phylogeny_order),
+         level     = factor(level, levels = c("Complete Genome",
+                                              "Chromosome",
+                                              "Scaffold",
+                                              "Contig")))
+
+assembly_heatmap <- ggplot(data = assembly_heatmap_data, 
+                           mapping = aes(x = metric,
+                                         y = accession,
+                                         fill = level)) +
+  geom_tile(show.legend = TRUE) +
+  scale_y_discrete(position = "right") +
+  scale_fill_manual(values = assembly_palette,
+                    na.value = "white",
+                    name    = "Assembly Status") +
+  theme(axis.text.y = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8))
 
 # ANI analysis ----
 # TODO consider alignment fractions
@@ -114,7 +209,7 @@ raw_ani <- read.delim(file = ani_file,
             by = c("Query_file" = "file_name"))
 
 
-## Inlucde all possible genome combinations, as genomes which do not align are 
+## Include all possible genome combinations, as genomes which do not align are 
 ## not reported ----
 ### Make all pairs
 ani_complete <- combn(strain_metadata$accession, 2) %>%
@@ -133,13 +228,11 @@ ani_complete <- combn(strain_metadata$accession, 2) %>%
                         ANI      = ANI),
             by = c("genome_A", "genome_B"))
 
-
-
 ## Plot ANI distribution ----
 ### Find species cutoff ----
 species_cutoff <- ani_complete %>%
   filter(ANI <= 95 &
-         ANI >= 90) %>%
+           ANI >= 90) %>%
   group_by(ANI) %>%
   summarise(n = n()) %>%
   arrange(desc(ANI))
@@ -183,10 +276,10 @@ ani_clusters <- ani_network %>%
   mutate(cluster = factor(group_components())) %>%
   as_tibble()
 
-cluster_identity <- ani_clusters %>%
+ani_cluster_identity <- ani_clusters %>%
   left_join(strain_metadata,
             by = c("name" = "accession")) %>%
-#  filter(!is.na(species)) %>%
+  #  filter(!is.na(species)) %>%
   group_by(cluster, full_species) %>%
   summarise(n = n()) %>%
   group_by(cluster) %>%
@@ -244,13 +337,75 @@ ani_network_graph <- ani_network %>%
 
 ani_network_graph
 
-
 ggsave(filename = "ani_network.png",
        plot = ani_network_graph,
        path = figures_dir,
        width = A4_width,
        height = A4_width,
        units  = "cm")
+
+
+## Make heat map of ANI cluster allocations ----
+ani_cluster_info <- ani_cluster_identity %>%
+  mutate(full_species = sub("Gluconobacter", "G.", full_species),
+         species_colour = species_palette[full_species],
+         cluster_colour = lighten(species_colour, amount = 0.4))
+
+ani_cluster_pallet <- setNames(ani_cluster_info$cluster_colour,
+                               ani_cluster_info$cluster)
+
+ani_cluster_label <-  setNames(ani_cluster_info$full_species,
+                               ani_cluster_info$cluster)
+
+ani_heatmap_data <- ani_clusters %>% 
+  left_join(strain_metadata,
+            by = c("name" = "accession")) %>%
+  rename(accession = name) %>%
+  transmute(accession   = factor(accession, levels = phylogeny_order),
+            ani_cluster = factor(cluster, levels = order(as.numeric(cluster))),
+            metric      = "ani_cluster")
+  
+ani_cluster_heatmap <- ggplot(data = ani_heatmap_data,
+                              mapping = aes(x = metric,
+                                            y = accession,
+                                            fill = ani_cluster)) +
+  geom_tile(show.legend = FALSE) +
+  scale_y_discrete(position = "right") +
+  scale_fill_manual(values = cluster_pallet,
+                    labels = cluster_label,
+                    name   = "Species Cluster") +
+  theme(axis.text.y = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8)) +
+  guides(fill = guide_legend(ncol = 1))
+
+
+
+
+# Combine ani analysis with heatmap --------------------------------------------
+tree_with_heatmap <- species_heatmap %>%
+  insert_left(core_tree) %>%
+  insert_right(assembly_heatmap)
+
+core_tree + species_heatmap + ani_cluster_heatmap
+
+cluster_heatmap <- bigscape_heatmap %>%  
+  insert_left(core_tree, width = 0.1) %>%
+  insert_right(cluster_heatmap, width = 0.1)
+
+
+tree_with_heatmap
+
+ggsave(filename = "core_phylogeny_clusters.png",
+       plot     = tree_with_heatmap,
+       path     = "./results/figures/",
+       width    = 21 - 2.54 *2,
+       height   = 29.74 - 2.54 *2,
+       units    = "cm")
+
+
 
 # BGC analysis -----------------------------------------------------------------
 ## Load data -------------------------------------------------------------------
@@ -271,170 +426,55 @@ bigscape_data <- lapply(X = bigscape_files,
 
 ## Make heatmap
 bigscape_heatmap_data <- bigscape_data %>%
-  mutate(cluster_type = paste0(cluster_class, Family)) %>%
-  group_by(accession, cluster_type) %>%
-  summarise(n = factor(n()))
-  select(accession, cluster_class, Family)
+  group_by(accession, cluster_class, Family) %>%
+  summarise(n = n(),
+            .groups = "drop")
 
-bigscape_heatmap <- ggplot(data = bigscape_data, 
+## Cluster heatmap
+bgc_distance_matrix <- dist(x = bigscape_heatmap_data %>%
+                              select(-cluster_class) %>%
+                              pivot_wider(values_from = n,
+                                          names_from  = accession,
+                                          values_fill = 0) %>%
+                              column_to_rownames(var = "Family"),
+                            method = "binary")
+
+bgc_clustering <- hclust(d = bgc_distance_matrix,
+                     method = "average")
+
+bgc_order <- bgc_clustering$labels[bgc_clustering$order]
+
+bigscape_heatmap <- ggplot(data = bigscape_heatmap_data %>%
+                             mutate(Family = factor(Family, levels = bgc_order_seriate),
+                                    accession    = factor(accession, levels = phylogeny_order)), 
                            mapping = aes(x = Family,
                                          y = accession ,
                                          fill = cluster_class)) +
   geom_tile(show.legend = FALSE) +
   scale_y_discrete(position = "right") +
-#  scale_fill_manual(values = species_palette,
-#                    na.value = "white",
-#                    name     = "Reported Species") +
+  #  scale_fill_manual(values = species_palette,
+  #                    na.value = "white",
+  #                    name     = "Reported Species") +
   theme(axis.text.y = element_blank(),
+        axis.text.x = element_text(angle = 90,
+                                   vjust = 0.5),
         axis.title = element_blank(),
         axis.ticks.y = element_blank(),
         panel.background = element_blank(),
         text = element_text(size = 8)) +
   guides(fill = guide_legend(ncol = 1))
 
-# Plot phylogeny ----
-## Load tree ----
-raw_core_tree <- read.newick(file = treefile)
+bigscape_heatmap
 
-### Add metadata
-core_treedata <- raw_core_tree %>%
-  root(outgroup = "GCF_000021325.1",
-       resolve.root = TRUE) %>%
-  as_tibble() %>%
-  left_join(strain_metadata,
-            by = c("label" = "accession")) %>%
-  left_join(ani_clusters,
-            by = c("label" = "name")) %>%
-  as.treedata() %>%
-  drop.tip(tip = "GCF_000021325.1")
+ani_and_bgc <- 
+# try with seriation
+library(seriation)
 
-View(as_tibble(core_treedata))
+bgc_seriation <- seriate(bgc_distance_matrix,
+                         method = "OLO",
+                         control = list(method = "average"))
 
-## Plot Tree ---
-heatmap_data <- ani_clusters %>% 
-  left_join(strain_metadata,
-            by = c("name" = "accession")) %>%
-  select(name, cluster, full_species, level) %>%
-  pivot_longer(cols = -name,
-               values_to = "value",
-               names_to  = "metric")
+bgc_order_seriate <- unique(bigscape_heatmap_data$Family)[get_order(bgc_seriation)]
 
 
-### Make heat map of species in metadata 
-species_heatmap <- ggplot(data = heatmap_data %>%
-                            filter(metric == "full_species") %>%
-                            mutate(value = sub("Gluconobacter", "G.", value),
-                                   value = case_when(value == "G. sp." ~ NA,
-                                                     .default = value)), 
-                          mapping = aes(x = metric,
-                                        y = name,
-                                        fill = value)) +
-  geom_tile(show.legend = TRUE) +
-  scale_y_discrete(position = "right") +
-  scale_fill_manual(values = species_palette,
-                    na.value = "white",
-                    name     = "Reported Species") +
-  theme(axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        axis.ticks.y = element_blank(),
-        panel.background = element_blank(),
-        text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 1))
 
-### Make heat map of cluster allocations
-cluster_info <- cluster_identity %>%
-  mutate(full_species = sub("Gluconobacter", "G.", full_species),
-         species_colour = species_palette[full_species],
-         cluster_colour = lighten(species_colour, amount = 0.4))
-
-cluster_pallet <- setNames(cluster_info$cluster_colour,
-                           cluster_info$cluster)
-
-cluster_label <-  setNames(cluster_info$full_species,
-                           cluster_info$cluster)
-
-cluster_heatmap <- ggplot(data = heatmap_data %>%
-                            filter(metric == "cluster") %>%
-                            mutate(value = factor(value, levels = order(as.numeric(value)))), 
-                          mapping = aes(x = metric,
-                                        y = name,
-                                        fill = value)) +
-  geom_tile(show.legend = FALSE) +
-  scale_y_discrete(position = "right") +
-  scale_fill_manual(values = cluster_pallet,
-                    labels = cluster_label,
-                    name   = "Species Cluster") +
-  theme(axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        axis.ticks.y = element_blank(),
-        panel.background = element_blank(),
-        text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 1))
-
-
-### Make heatmap of assembly status
-assembly_palette <- c("Complete Genome" = "#252525",
-                      "Chromosome"      = "#737373",
-                      "Scaffold"        = "#BDBDBD",
-                      "Contig"          = "#E5E5E5")
-
-assembly_heatmap <- ggplot(data = heatmap_data %>%
-                            filter(metric == "level") %>%
-                            mutate(value = sub("Gluconobacter", "G.", value),
-                                   value = case_when(value == "G. sp." ~ NA,
-                                                     .default = value),
-                                   value = factor(value, levels = c("Complete Genome",
-                                                                    "Chromosome",
-                                                                    "Scaffold",
-                                                                    "Contig"))), 
-                          mapping = aes(x = metric,
-                                        y = name,
-                                        fill = value)) +
-  geom_tile(show.legend = TRUE) +
-  scale_y_discrete(position = "right") +
-  scale_fill_manual(values = assembly_palette,
-                    na.value = "white",
-                    name    = "Assembly Status") +
-  theme(axis.text.y = element_blank(),
-        axis.title = element_blank(),
-        axis.ticks.y = element_blank(),
-        panel.background = element_blank(),
-        text = element_text(size = 8))
-
-
-### Plot Tree
-### NB simplest solution to breaking axis is to crop manually afterwards
-### TODO add branch support values etc
-core_tree <- ggtree(tr = core_treedata,
-                    layout = "rect",
-                    x      = "length") +
-#  geom_tippoint(mapping = aes(color = full_species),
-#                show.legend = FALSE) +
-  geom_tiplab(align = TRUE,
-              linetype = "dashed",
-              mapping = aes(color = cluster),
-              show.legend = FALSE) +
-  scale_color_manual(values = cluster_pallet) +
-  scale_x_continuous(breaks = seq(0, 1.4, 0.1),
-                     expand = c(0, 0)) +
-  theme_tree2()
-
-tree_with_heatmap <- species_heatmap %>%
-  insert_left(core_tree, width = 0.1) %>%
-  insert_right(cluster_heatmap, width = 0.1) %>%
-  insert_right(assembly_heatmap, width = 0.1) %>%
-  insert_right(bigscape_heatmap, width = 4)
-
-cluster_heatmap <- bigscape_heatmap %>%  
-  insert_left(core_tree, width = 0.1) %>%
-  insert_right(cluster_heatmap, width = 0.1)
-  
-  
-tree_with_heatmap
-
-ggsave(filename = "core_phylogeny_clusters.png",
-       plot     = tree_with_heatmap,
-       path     = "./results/figures/",
-       width    = 21 - 2.54 *2,
-       height   = 29.74 - 2.54 *2,
-       units    = "cm")
