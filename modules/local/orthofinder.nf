@@ -4,6 +4,8 @@
  */
 
 process ORTHOFINDER {
+
+    label 'process_max'
     
     // NB brotli-python needs to be included seperately for some reason
     conda 'bioconda::orthofinder=3.2 conda-forge::brotli-python'

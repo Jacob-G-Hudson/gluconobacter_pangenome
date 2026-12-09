@@ -3,6 +3,8 @@
  */
  process IQTREE {
     
+    label 'process_max'
+    
     conda 'bioconda::iqtree=3.1.4'
 
     input:

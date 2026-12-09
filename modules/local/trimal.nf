@@ -3,6 +3,8 @@
  */
  process TRIMAL {
     
+    label 'process_low'
+    
     conda 'bioconda::trimal=1.5.1'
 
     input:

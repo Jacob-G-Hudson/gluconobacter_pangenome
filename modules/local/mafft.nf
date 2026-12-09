@@ -2,6 +2,8 @@
  * Run mafft on the outputs of orthofinder
  */
  process MAFFT {
+
+    label 'process_low'
     
     conda 'conda-forge::mafft=7.526'
 
