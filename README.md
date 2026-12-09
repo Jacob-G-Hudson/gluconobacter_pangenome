@@ -2,16 +2,10 @@
 
 ## Introduction
 
-**Jacob-G-Hudson/gluconobacterpangenomics** is a bioinformatics pipeline that ...
+**Jacob-G-Hudson/gluconobacterpangenomics** is a bioinformatics pipeline for examining the distribution of biosynthetic gene clusters (BGCs) across bacterial species. Any number of .fna files can be given, which are then used to generate species clusters from average nucleotide identiy, and clusters of BGCs. These are both then compared to a core-genome phylogeny.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+![Pipeline workflow schematic](docs/images/metro_map.svg)
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
 <!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->
 
 ## Usage
@@ -48,6 +42,10 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
+
+## TODO 
+- Include contamination checks
+- 
 
 ## Credits
 
