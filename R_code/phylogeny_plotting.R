@@ -30,6 +30,43 @@ A4_height <- 29.7 - 2.54 - 2.54
  
 figures_dir <- "./results/full/figures"
 
+# Functions ----
+# Functions ----
+delim_read <- function(file, skip = 0, sep = ",", ...){
+  
+  # Extract information from the file name based on provided names in "..."
+  extracted_info   <- list(...)
+  extracted_values <- lapply(extracted_info, function(pattern){
+    
+    if(!is.null(pattern)){
+      
+      gsub(pattern, replacement = "\\1", x = file)
+      
+    }else{
+      
+      NULL
+      
+    }
+  })
+  
+  # Read the CSV file
+  temp_file <- read.delim(file = file,
+                          skip = skip,
+                          sep  = sep)
+  
+  # Add extracted values as new columns
+  for(i in seq_along(extracted_info)){
+    
+    if(!is.null(extracted_values[[i]])){
+      
+      col_name              <- names(extracted_info)[i]
+      temp_file[, col_name] <- extracted_values[[i]]
+      
+    }
+  }
+  
+  return(temp_file)
+}
 
 # Load metadata ----
 strain_metadata <- read.csv(file = samplesheet_file) %>%
@@ -62,6 +99,7 @@ names(species_palette) <- sub("Gluconobacter", "G.", unique(strain_metadata$full
 
 
 # ANI analysis ----
+# TODO consider alignment fractions
 ## Load data ----
 raw_ani <- read.delim(file = ani_file,
                       sep  = "\t",
@@ -75,34 +113,27 @@ raw_ani <- read.delim(file = ani_file,
                         query_accession = accession), 
             by = c("Query_file" = "file_name"))
 
-## Rename my data from skani
-ani_values <- raw_ani %>%
-  select(query_accession,
-         ref_accession,
-         ANI,
-         Align_fraction_ref,
-         Align_fraction_query) %>%
-  rename(ref_align_query = Align_fraction_ref,
-         query_align_ref = Align_fraction_query)
 
-## Make values symetrical 
-ani_symmetric <- bind_rows(ani_values,
-                           ani_values %>%
-                             rename(query_accession = ref_accession,
-                                    ref_accession   = query_accession,
-                                    query_align_ref = ref_align_query,
-                                    ref_align_query = query_align_ref)) %>%
-  distinct(query_accession,
-           ref_accession,
-           .keep_all = TRUE)
+## Inlucde all possible genome combinations, as genomes which do not align are 
+## not reported ----
+### Make all pairs
+ani_complete <- combn(strain_metadata$accession, 2) %>%
+  t() %>%
+  as_tibble(.name_repair = "minimal") %>%
+  setNames(c("genome_A", "genome_B")) %>%
+  ### Sort pairs to ensure consistency
+  transmute(A = pmax(genome_A, genome_B),
+            B = pmin(genome_A, genome_B)) %>%
+  rename(genome_A = A,
+         genome_B = B) %>%
+  ### Join in the ani values I have
+  left_join(raw_ani %>%
+              transmute(genome_A = pmax(ref_accession, query_accession),
+                        genome_B = pmin(ref_accession, query_accession),
+                        ANI      = ANI),
+            by = c("genome_A", "genome_B"))
 
-## Include all possible genome comparisons
-ani_complete <- expand_grid(query_accession = unique(strain_metadata$accession),
-                            ref_accession   = unique(strain_metadata$accession)) %>%
-  filter(query_accession != ref_accession) %>%
-  left_join(ani_symmetric,
-            by = c("query_accession",
-                   "ref_accession"))
+
 
 ## Plot ANI distribution ----
 ### Find species cutoff ----
@@ -116,7 +147,7 @@ species_cutoff <- ani_complete %>%
 species_cutoff <- 92.05
 
 ### Plot ----
-ani_distribution <- ggplot(data = ani_complete,
+ani_distribution <- ggplot(data    = ani_complete,
                            mapping = aes(x = ANI)) +
   geom_histogram(binwidth = 0.05) +
   geom_vline(xintercept = species_cutoff,
@@ -125,24 +156,11 @@ ani_distribution <- ggplot(data = ani_complete,
                      breaks = c(seq(75, 100, 5), species_cutoff)) +
   scale_y_continuous(expand = c(0, 0)) +
   coord_cartesian(xlim = c(75, 100.1),
-                  ylim = c(0, 700)) +
+                  ylim = c(0, 400)) +
   theme_bw() +
   theme(text = element_text(size = 8))
 
 ani_distribution
-
-ani_distribution_raw <- ggplot(data = raw_ani,
-                               mapping = aes(x = ANI)) +
-  geom_histogram(binwidth = 0.05) +
-  geom_vline(xintercept = species_cutoff,
-             linetype = "dashed") +
-  scale_x_continuous(expand = c(0, 0),
-                     breaks = c(seq(75, 100, 5), species_cutoff)) +
-  scale_y_continuous(expand = c(0, 0)) +
-  coord_cartesian(xlim = c(75, 100.1),
-                  ylim = c(0, 700)) +
-  theme_bw() +
-  theme(text = element_text(size = 8))
 
 ggsave(filename = "ani_distribution.png",
        plot     = ani_distribution,
@@ -152,7 +170,7 @@ ggsave(filename = "ani_distribution.png",
        units    = "cm")
 
 ## Make network ----
-ani_network <-  as_tbl_graph(ani_long_format %>%
+ani_network <-  as_tbl_graph(ani_complete %>%
                                mutate(ANI = case_when(ANI <= species_cutoff ~ NA,
                                                       .default = ANI)),
                              directed = FALSE) %>%
@@ -167,7 +185,7 @@ ani_clusters <- ani_network %>%
 
 cluster_identity <- ani_clusters %>%
   left_join(strain_metadata,
-            by = c("name" = "Assembly.Accession")) %>%
+            by = c("name" = "accession")) %>%
 #  filter(!is.na(species)) %>%
   group_by(cluster, full_species) %>%
   summarise(n = n()) %>%
@@ -179,8 +197,8 @@ cluster_identity <- ani_clusters %>%
 ani_network_graph <- ani_network %>%
   activate(nodes) %>%
   left_join(strain_metadata,
-            by = c("name" = "Assembly.Accession")) %>%
-  mutate(label = case_when(species %in% "MB" ~ "Novel Strain",
+            by = c("name" = "accession")) %>%
+  mutate(label = case_when(full_species %in% "Unknown unknown" ~ "Novel Strain",
                            genus %in% "Gluconacetobacter" ~ "Outgroup",
                            .default = NA),
          full_species = sub("Gluconobacter", "G.", full_species)) %>%
@@ -234,6 +252,46 @@ ggsave(filename = "ani_network.png",
        height = A4_width,
        units  = "cm")
 
+# BGC analysis -----------------------------------------------------------------
+## Load data -------------------------------------------------------------------
+bigscape_files <- list.files(path = bigscape_dir,
+                             pattern = "clustering.*.tsv",
+                             recursive = TRUE,
+                             full.names = TRUE)
+
+bigscape_annotations <- read.delim(file = "./results/full/bigscape/output_files/2026-12-08_14-01-45_c0.3/record_annotations.tsv")
+
+bigscape_data <- lapply(X = bigscape_files,
+                        FUN = delim_read,
+                        sep = "\t", 
+                        cluster_threshold = ".*_c([0-9]+\\.[0-9]+)\\.tsv$",
+                        cluster_class     = ".*/([^/]+)_clustering_c.*\\.tsv$") %>%
+  bind_rows() %>%
+  mutate(accession = sub("_[0-9]+\\.region.*$", "", Record))
+
+## Make heatmap
+bigscape_heatmap_data <- bigscape_data %>%
+  mutate(cluster_type = paste0(cluster_class, Family)) %>%
+  group_by(accession, cluster_type) %>%
+  summarise(n = factor(n()))
+  select(accession, cluster_class, Family)
+
+bigscape_heatmap <- ggplot(data = bigscape_data, 
+                           mapping = aes(x = Family,
+                                         y = accession ,
+                                         fill = cluster_class)) +
+  geom_tile(show.legend = FALSE) +
+  scale_y_discrete(position = "right") +
+#  scale_fill_manual(values = species_palette,
+#                    na.value = "white",
+#                    name     = "Reported Species") +
+  theme(axis.text.y = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8)) +
+  guides(fill = guide_legend(ncol = 1))
+
 # Plot phylogeny ----
 ## Load tree ----
 raw_core_tree <- read.newick(file = treefile)
@@ -244,7 +302,7 @@ core_treedata <- raw_core_tree %>%
        resolve.root = TRUE) %>%
   as_tibble() %>%
   left_join(strain_metadata,
-            by = c("label" = "Assembly.Accession")) %>%
+            by = c("label" = "accession")) %>%
   left_join(ani_clusters,
             by = c("label" = "name")) %>%
   as.treedata() %>%
@@ -255,8 +313,8 @@ View(as_tibble(core_treedata))
 ## Plot Tree ---
 heatmap_data <- ani_clusters %>% 
   left_join(strain_metadata,
-            by = c("name" = "Assembly.Accession")) %>%
-  select(name, cluster, full_species, Assembly.Level) %>%
+            by = c("name" = "accession")) %>%
+  select(name, cluster, full_species, level) %>%
   pivot_longer(cols = -name,
                values_to = "value",
                names_to  = "metric")
@@ -321,7 +379,7 @@ assembly_palette <- c("Complete Genome" = "#252525",
                       "Contig"          = "#E5E5E5")
 
 assembly_heatmap <- ggplot(data = heatmap_data %>%
-                            filter(metric == "Assembly.Level") %>%
+                            filter(metric == "level") %>%
                             mutate(value = sub("Gluconobacter", "G.", value),
                                    value = case_when(value == "G. sp." ~ NA,
                                                      .default = value),
@@ -362,11 +420,16 @@ core_tree <- ggtree(tr = core_treedata,
   theme_tree2()
 
 tree_with_heatmap <- species_heatmap %>%
-  insert_left(core_tree, width = 10) %>%
-  insert_right(cluster_heatmap) %>%
-  insert_right(assembly_heatmap)
+  insert_left(core_tree, width = 0.1) %>%
+  insert_right(cluster_heatmap, width = 0.1) %>%
+  insert_right(assembly_heatmap, width = 0.1) %>%
+  insert_right(bigscape_heatmap, width = 4)
 
-
+cluster_heatmap <- bigscape_heatmap %>%  
+  insert_left(core_tree, width = 0.1) %>%
+  insert_right(cluster_heatmap, width = 0.1)
+  
+  
 tree_with_heatmap
 
 ggsave(filename = "core_phylogeny_clusters.png",
