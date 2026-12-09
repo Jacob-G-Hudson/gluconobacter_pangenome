@@ -39,7 +39,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     bakta_gbff_ch = BAKTA.out.gbff
 
     // run core genome phylogeny workflow
-    // CORE_GENOME_PHYLOGENY(bakta_faa_ch)
+    CORE_GENOME_PHYLOGENY(bakta_faa_ch)
 
     // run bgc detection workflow
     BGC_DETECTION(bakta_gbff_ch)
@@ -55,10 +55,6 @@ workflow GLUCONOBACTERPANGENOMICS {
 
     // run skANI
     SKANI(all_file_ch)
-
-  
-
-
 
     def ch_versions = channel.empty()
 
