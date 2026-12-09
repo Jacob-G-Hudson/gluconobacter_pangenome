@@ -1,0 +1,39 @@
+%%metro title:
+%%metro line_order: span
+%%metro line: main | Pangenome Generation
+%%metro line: bgc_detection | BGC Detection
+
+graph LR
+    subgraph gluconobacterpangenomics [Gene Prediction]
+        bakta([Bakta])
+    end
+
+    subgraph core_genome_phylogeny [Core Genome Phylogeny]
+        orthofinder([Orthofinder])
+        mafft([Mafft])
+        trimal([Trimal])
+        iqtree([Iqtree])
+
+        mafft -->|main| trimal
+        trimal -->|main| iqtree
+        orthofinder -->|main| mafft
+    end
+
+    subgraph bgc_detection [BGC Detection]
+        antismash([Antismash])
+        bigscape_bigscape([Bigscape])
+
+        antismash -->|bgc_detection| bigscape_bigscape
+    end
+
+    subgraph genome_qc [Genome QC]
+        busco([Busco])
+    end
+    
+    subgraph ani_clustering [ANI Clustering]
+    	skani([Skani])
+    end
+
+    %% Inter-section edges
+    bakta -->|main| orthofinder
+    bakta -->|bgc_detection| antismash
