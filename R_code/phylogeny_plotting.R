@@ -17,6 +17,8 @@ library(tidygraph)      # Network plot
 library(ggraph)         # Network plotting, tidygraph companion
 library(ggbreak)        # broken axis
 library(colorspace)     # Color adjustment functions
+library(cowplot)        # plot arrangements
+library(patchwork)      # plot arrangements
 
 
 # Options ----
@@ -153,15 +155,22 @@ species_heatmap <- ggplot(data = species_heatmap_data ,
                                         fill = full_species)) +
   geom_tile(show.legend = TRUE) +
   scale_y_discrete(position = "right") +
+  scale_x_discrete(expand = c(0, 0)) +
   scale_fill_manual(values = species_palette,
                     na.value = "white",
                     name     = "Reported Species") +
   theme(axis.text.y = element_blank(),
         axis.title = element_blank(),
         axis.ticks.y = element_blank(),
+        axis.text.x = element_text(angle = 90,
+                                   vjust = 0.5),
         panel.background = element_blank(),
         text = element_text(size = 8)) +
   guides(fill = guide_legend(ncol = 1))
+
+species_heatmap_legend <- get_legend(species_heatmap)
+species_heatmap        <- species_heatmap +
+  theme(legend.position = "none")
 
 # Make heatmap of assembly status ----
 assembly_palette <- c("Complete Genome" = "#252525",
@@ -371,25 +380,126 @@ ani_cluster_heatmap <- ggplot(data = ani_heatmap_data,
                                             fill = ani_cluster)) +
   geom_tile(show.legend = FALSE) +
   scale_y_discrete(position = "right") +
+  scale_x_discrete(expand = c(0, 0)) +
   scale_fill_manual(values = cluster_pallet,
                     labels = cluster_label,
                     name   = "Species Cluster") +
   theme(axis.text.y = element_blank(),
         axis.title = element_blank(),
         axis.ticks.y = element_blank(),
+        axis.text.x = element_text(angle = 90,
+                                   vjust = 0.5),
         panel.background = element_blank(),
         text = element_text(size = 8)) +
   guides(fill = guide_legend(ncol = 1))
 
+# BGC analysis -----------------------------------------------------------------
+## Load data -------------------------------------------------------------------
+bigscape_files <- list.files(path = bigscape_dir,
+                             pattern = "clustering.*.tsv",
+                             recursive = TRUE,
+                             full.names = TRUE)
+
+antismash_annotations <- read.delim(file = "./results/full/bigscape/output_files/2026-12-08_14-01-45_c0.3/record_annotations.tsv") %>%
+  select(Record, Record_Number, Class)
+
+bigscape_data <- lapply(X = bigscape_files,
+                        FUN = delim_read,
+                        sep = "\t") %>%
+  bind_rows() %>%
+  mutate(accession = sub("_[0-9]+\\.region.*$", "", Record)) %>%
+  left_join(bigscape_annotations,
+            by = c("Record", "Record_Number"))
+
+## Use the most prevalent class as the family annotation
+bgc_family_annotation <- bigscape_data %>%
+  group_by(Family, Class) %>%
+  summarise(n = n()) %>%
+  group_by(Family) %>%
+  filter(n == max(n)) %>%
+  transmute(Family = Family,
+            Family_annotation = Class)
 
 
+## Make heatmap
+bigscape_heatmap_data <- bigscape_data %>%
+  left_join(bgc_family_annotation,
+            by = "Family") %>%
+  group_by(accession, Category, Family, Family_annotation) %>%
+  summarise(n = n(),
+            .groups = "drop")
 
-# Combine ani analysis with heatmap --------------------------------------------
+## Cluster heatmap
+bgc_distance_matrix <- dist(x = bigscape_heatmap_data %>%
+                              select(-c(Category, Family_annotation)) %>%
+                              pivot_wider(values_from = n,
+                                          names_from  = accession,
+                                          values_fill = 0) %>%
+                              column_to_rownames(var = "Family"),
+                            method = "binary")
+
+bgc_clustering <- hclust(d = bgc_distance_matrix,
+                         method = "average")
+
+bgc_order <- bgc_clustering$labels[bgc_clustering$order]
+
+# try with seriation
+library(seriation)
+
+bgc_seriation <- seriate(bgc_distance_matrix,
+                         method = "OLO",
+                         control = list(method = "average"))
+
+bgc_order_seriate <- unique(bigscape_heatmap_data$Family)[get_order(bgc_seriation)]
+
+
+bigscape_heatmap <- ggplot(data = bigscape_heatmap_data %>%
+                             mutate(Family = factor(Family, levels = bgc_order_seriate),
+                                    accession    = factor(accession, levels = phylogeny_order)), 
+                           mapping = aes(x = Family,
+                                         y = accession ,
+                                         fill = Family_annotation)) +
+  geom_tile(show.legend = TRUE) +
+  scale_y_discrete(position = "right") +
+  scale_fill_discrete(name     = "BGC Type") +
+  theme(axis.text.y = element_blank(),
+        axis.text.x = element_text(angle = 90,
+                                   vjust = 0.5),
+        axis.title = element_blank(),
+        axis.ticks.y = element_blank(),
+        panel.background = element_blank(),
+        text = element_text(size = 8),
+        legend.position = "top") +
+  guides(fill = guide_legend(ncol = 6))
+
+bigscape_heatmap_legend <- get_legend(bigscape_heatmap)
+bigscape_heatmap        <- bigscape_heatmap +
+  theme(legend.position = "none")
+
+# Combine heatmaps with phylogeny --------------------------------------------
 tree_with_heatmap <- species_heatmap %>%
   insert_left(core_tree) %>%
   insert_right(assembly_heatmap)
 
-core_tree + species_heatmap + ani_cluster_heatmap
+phylogeny_with_heatmaps <- wrap_elements(full = bigscape_heatmap_legend) +
+  (core_tree + 
+  theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  species_heatmap + 
+  theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  ani_cluster_heatmap + 
+  theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  bigscape_heatmap +
+  theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  species_heatmap_legend +
+  plot_layout(nrow   = 1,
+              widths = c(0.2, 0.025, 0.025, 1, 0.3))) +
+  plot_layout(nrow = 2,
+              heights = c(0.1, 1))
+
+phylogeny_with_heatmaps
+
+bigscape_heatmap + bigscape_heatmap_legend
+  plot_layout(ncol = 1)
 
 cluster_heatmap <- bigscape_heatmap %>%  
   insert_left(core_tree, width = 0.1) %>%
@@ -407,74 +517,6 @@ ggsave(filename = "core_phylogeny_clusters.png",
 
 
 
-# BGC analysis -----------------------------------------------------------------
-## Load data -------------------------------------------------------------------
-bigscape_files <- list.files(path = bigscape_dir,
-                             pattern = "clustering.*.tsv",
-                             recursive = TRUE,
-                             full.names = TRUE)
-
-bigscape_annotations <- read.delim(file = "./results/full/bigscape/output_files/2026-12-08_14-01-45_c0.3/record_annotations.tsv")
-
-bigscape_data <- lapply(X = bigscape_files,
-                        FUN = delim_read,
-                        sep = "\t", 
-                        cluster_threshold = ".*_c([0-9]+\\.[0-9]+)\\.tsv$",
-                        cluster_class     = ".*/([^/]+)_clustering_c.*\\.tsv$") %>%
-  bind_rows() %>%
-  mutate(accession = sub("_[0-9]+\\.region.*$", "", Record))
-
-## Make heatmap
-bigscape_heatmap_data <- bigscape_data %>%
-  group_by(accession, cluster_class, Family) %>%
-  summarise(n = n(),
-            .groups = "drop")
-
-## Cluster heatmap
-bgc_distance_matrix <- dist(x = bigscape_heatmap_data %>%
-                              select(-cluster_class) %>%
-                              pivot_wider(values_from = n,
-                                          names_from  = accession,
-                                          values_fill = 0) %>%
-                              column_to_rownames(var = "Family"),
-                            method = "binary")
-
-bgc_clustering <- hclust(d = bgc_distance_matrix,
-                     method = "average")
-
-bgc_order <- bgc_clustering$labels[bgc_clustering$order]
-
-bigscape_heatmap <- ggplot(data = bigscape_heatmap_data %>%
-                             mutate(Family = factor(Family, levels = bgc_order_seriate),
-                                    accession    = factor(accession, levels = phylogeny_order)), 
-                           mapping = aes(x = Family,
-                                         y = accession ,
-                                         fill = cluster_class)) +
-  geom_tile(show.legend = FALSE) +
-  scale_y_discrete(position = "right") +
-  #  scale_fill_manual(values = species_palette,
-  #                    na.value = "white",
-  #                    name     = "Reported Species") +
-  theme(axis.text.y = element_blank(),
-        axis.text.x = element_text(angle = 90,
-                                   vjust = 0.5),
-        axis.title = element_blank(),
-        axis.ticks.y = element_blank(),
-        panel.background = element_blank(),
-        text = element_text(size = 8)) +
-  guides(fill = guide_legend(ncol = 1))
-
-bigscape_heatmap
-
-ani_and_bgc <- 
-# try with seriation
-library(seriation)
-
-bgc_seriation <- seriate(bgc_distance_matrix,
-                         method = "OLO",
-                         control = list(method = "average"))
-
-bgc_order_seriate <- unique(bigscape_heatmap_data$Family)[get_order(bgc_seriation)]
 
 
 
