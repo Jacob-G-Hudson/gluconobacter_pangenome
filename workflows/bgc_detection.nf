@@ -4,7 +4,7 @@
  * Load modules
  */
 
- include {ANTISMASH} from '../modules/antismash.nf'
+ include {ANTISMASH} from '../modules/local/antismash.nf'
 
  workflow BGC_DETECTION{
 

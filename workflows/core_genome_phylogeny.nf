@@ -3,10 +3,10 @@
 /*
  * Load modules
  */
-include { ORTHOFINDER } from '../modules/orthofinder.nf'
-include { MAFFT } from '../modules/mafft.nf'
-include { TRIMAL } from '../modules/trimal.nf'
-include { IQTREE } from '../modules/iqtree.nf'
+include { ORTHOFINDER } from '../modules/local/orthofinder.nf'
+include { MAFFT } from '../modules/local/mafft.nf'
+include { TRIMAL } from '../modules/local/trimal.nf'
+include { IQTREE } from '../modules/local/iqtree.nf'
 
 workflow CORE_GENOME_PHYLOGENY {
 

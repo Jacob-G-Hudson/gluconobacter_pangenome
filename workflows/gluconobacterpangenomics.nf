@@ -8,10 +8,10 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // Modules I made myself
-include { BAKTA                  } from '../modules/bakta.nf'
-include { BUSCO                  } from '../modules/busco.nf'
-include { SKANI                  }  from '../modules/skani.nf'
-include { ANTISMASH              } from '../modules/antismash.nf'
+include { BAKTA                  } from '../modules/local/bakta.nf'
+include { BUSCO                  } from '../modules/local/busco.nf'
+include { SKANI                  }  from '../modules/local/skani.nf'
+include { ANTISMASH              } from '../modules/local/antismash.nf'
 
 // workflows I made myself
 include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
