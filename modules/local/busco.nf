@@ -12,7 +12,8 @@
     tuple val(meta), path(sample_file)
 
     output:
-    tuple val(meta), path("${prefix}"), emit: busco
+    tuple val(meta), path("${prefix}"), emit: busco_dir
+    tuple val(meta), path("${prefix}/short_summary*.json"), emit: busco_report
     tuple val("${task.process}"), val('busco'), eval("busco --version | sed 's/busco //'"), topic: versions, emit: versions_busco
 
 

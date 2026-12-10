@@ -9,12 +9,13 @@ include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pi
 
 // Modules I made myself
 include { BAKTA                  } from '../modules/local/bakta.nf'
-include { BUSCO                  } from '../modules/local/busco.nf'
 include { SKANI                  }  from '../modules/local/skani.nf'
 
 // workflows I made myself
+include { GENOME_QC              } from '../workflows/genome_qc.nf'
 include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
 include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
+
 
 // nf-core modules
 
@@ -31,8 +32,23 @@ workflow GLUCONOBACTERPANGENOMICS {
     outdir
 
     main:
+
+    // run genome quality control workflow
+    GENOME_QC(ch_samplesheet)
+
+    qc_genomes_ch = ch_samplesheet
+        .join(GENOME_QC.out.genome_qc)
+        .map { meta, sample_file, busco_completeness, checkm2_completeness, checkm2_contamination ->
+            [meta + [busco_completeness: busco_completeness, checkm2_completeness: checkm2_completeness, checkm2_contamination: checkm2_contamination], sample_file]
+        }
+        .filter { meta, sample_file ->
+        meta.busco_completeness.toBigDecimal() >= params.busco_completeness_threshold &&
+        meta.checkm2_completeness.toBigDecimal() >= params.checkm2_completeness_threshold &&
+        meta.checkm2_contamination.toBigDecimal() <= params.checkm2_contamination_threshold
+        }
+
     // run bakta to annotate genomes
-    BAKTA(ch_samplesheet)
+    BAKTA(qc_genomes_ch)
 
     // Create channels of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
     bakta_faa_ch  = BAKTA.out.faa
@@ -43,9 +59,6 @@ workflow GLUCONOBACTERPANGENOMICS {
 
     // run bgc detection workflow
     BGC_DETECTION(bakta_gbff_ch)
-
-    //run BUSCO
-    BUSCO(ch_samplesheet)
 
     // create channel with all paths together for skani
     // TODO check if this needs to be moved to main.nf
@@ -88,11 +101,14 @@ workflow GLUCONOBACTERPANGENOMICS {
         )
     emit:
     versions              = ch_versions                 // channel: [ path(versions.yml) ]
-    bakta_results         = BAKTA.out.bakta
+
+    busco_results         = GENOME_QC.out.busco
+    checkm2_results       = GENOME_QC.out.checkm2
+
+    //bakta_results         = BAKTA.out.bakta
     //orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
-    busco_results         = BUSCO.out.busco
-    skani_results         = SKANI.out.skani
+    //skani_results         = SKANI.out.skani
 
 }
 /*
