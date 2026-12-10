@@ -44,6 +44,22 @@
           "format": "directory-path",
           "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
           "fa_icon": "fas fa-folder-open"
+        },
+        "db_zenodo_id": {
+          "type": "integer",
+          "description": "Zenodo ID for the database files to download"
+        },
+        "busco_completeness_threshold": {
+          "type": "integer",
+          "description": "Cutoff for busco completeness score"
+        },
+        "checkm2_completeness_threshold": {
+          "type": "integer",
+          "description": "Cutoff for checkm2 completeness score"
+        },
+        "checkm2_contamination_threshold": {
+          "type": "integer",
+          "description": "Cutoff for checkm2 contamination score"
         }
       }
     },

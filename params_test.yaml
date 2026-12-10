@@ -4,3 +4,7 @@ bakta_db: "${projectDir}/raw_data/bakta_db_light/unpacked/db-light"
 busco_download_path: "${projectDir}/raw_data/busco_downloads"
 antismash_db: "${projectDir}/raw_data/antismash_db"
 pfam_db: "${projectDir}/raw_data/antismash_db/pfam/35.0/Pfam-A.hmm"
+db_zenodo_id: "14897628"
+busco_completeness_threshold: 95
+checkm2_completeness_threshold: 95
+checkm2_contamination_threshold: 5

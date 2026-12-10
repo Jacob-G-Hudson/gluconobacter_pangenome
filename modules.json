@@ -9,6 +9,16 @@
             "branch": "master",
             "git_sha": "7c21c791b6c099ea7399ee1c2c83bf90451aeb28",
             "installed_by": ["modules"]
+          },
+          "checkm2/databasedownload": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
+          "checkm2/predict": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
           }
         }
       },
