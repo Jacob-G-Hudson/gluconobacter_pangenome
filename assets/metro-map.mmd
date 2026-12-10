@@ -1,0 +1,58 @@
+%%metro title:
+%%metro line_order: span
+%%metro file: genomes | .fna
+%%metro line: main | Pangenome Generation
+%%metro file: analysis | .R
+
+graph LR
+    
+    subgraph gluconobacterpangenomics [Gene Prediction]
+        bakta([Bakta])
+    end
+
+    subgraph core_genome_phylogeny [Species Clustering]
+        orthofinder([Orthofinder])
+        mafft([Mafft])
+        trimal([Trimal])
+        iqtree([Iqtree])
+        skani([Skani])
+
+        mafft -->|main| trimal
+        trimal -->|main| iqtree
+        orthofinder -->|main| mafft
+    end
+
+    subgraph bgc_detection [BGC Detection]
+        antismash([Antismash])
+        bigscape_bigscape([Bigscape])
+
+        antismash -->|main| bigscape_bigscape
+    end
+
+    subgraph genome_qc [Genome QC]
+        genomes[ ]
+        busco([Busco])
+        checkM2([CheckM2])
+        quality_filter([Quality Filter])
+      
+      busco --> |main| quality_filter
+      checkM2 --> |main| quality_filter
+        
+    end
+    
+    subgraph downstream_analysis [ Downstream Analysis]
+    	analysis[ ]
+    end
+    
+    %% Inter-section edges
+    genomes --> |main| busco
+    genomes --> |main| checkM2
+    
+    quality_filter --> |main| bakta
+    bakta -->|main| orthofinder
+    bakta -->|main| antismash
+    quality_filter --> |main| skani
+    
+    skani --> |main| analysis
+    bigscape_bigscape --> |main| analysis
+    iqtree --> |main| analysis
