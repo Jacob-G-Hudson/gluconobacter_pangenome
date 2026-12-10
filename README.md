@@ -43,7 +43,9 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 
 ## TODO 
 - Include contamination checks
+-- FCS-GX
 - Finish documentation
+- switch to docker
 - Develop plasmid decection, clustering and distribution workflow
 - Detection of prophages
 - Detection of AMR 
