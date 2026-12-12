@@ -15,6 +15,7 @@ include { SKANI                  }  from '../modules/local/skani.nf'
 include { GENOME_QC              } from '../workflows/genome_qc.nf'
 include { CORE_GENOME_PHYLOGENY  } from '../workflows/core_genome_phylogeny.nf'
 include { BGC_DETECTION          } from '../workflows/bgc_detection.nf'
+include { PLASMID_DETECTION      } from '../workflows/plasmid_detection.nf'
 
 
 // nf-core modules
@@ -48,26 +49,29 @@ workflow GLUCONOBACTERPANGENOMICS {
         }
 
     // run bakta to annotate genomes
-    BAKTA(qc_genomes_ch)
+    // BAKTA(qc_genomes_ch)
 
-    // Create channels of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
-    bakta_faa_ch  = BAKTA.out.faa
-    bakta_gbff_ch = BAKTA.out.gbff
+    // // Create channels of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
+    // bakta_faa_ch  = BAKTA.out.faa
+    // bakta_gbff_ch = BAKTA.out.gbff
 
-    // run core genome phylogeny workflow
-    CORE_GENOME_PHYLOGENY(bakta_faa_ch)
+    // // run core genome phylogeny workflow
+    // CORE_GENOME_PHYLOGENY(bakta_faa_ch)
 
-    // run bgc detection workflow
-    BGC_DETECTION(bakta_gbff_ch)
+    // // run bgc detection workflow
+    // BGC_DETECTION(bakta_gbff_ch)
 
-    // create channel with all paths together for skani
-    // TODO check if this needs to be moved to main.nf
-    all_file_ch = ch_samplesheet.map { _meta, all_files -> all_files }
-                             .collect()
-                             .map { all_files -> [[id: "all_assemblies"], all_files] }
+    // // create channel with all paths together for skani
+    // // TODO check if this needs to be moved to main.nf
+    // all_file_ch = ch_samplesheet.map { _meta, all_files -> all_files }
+    //                          .collect()
+    //                          .map { all_files -> [[id: "all_assemblies"], all_files] }
 
-    // run skANI
-    SKANI(all_file_ch)
+    // // run skANI
+    // SKANI(all_file_ch)
+
+    // rubn plasmid detection workflow
+    PLASMID_DETECTION(ch_samplesheet)
 
     def ch_versions = channel.empty()
 
@@ -101,14 +105,17 @@ workflow GLUCONOBACTERPANGENOMICS {
         )
     emit:
     versions              = ch_versions                 // channel: [ path(versions.yml) ]
-
+    
     busco_results         = GENOME_QC.out.busco
     checkm2_results       = GENOME_QC.out.checkm2
 
     //bakta_results         = BAKTA.out.bakta
+
     //orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
     //skani_results         = SKANI.out.skani
+
+    mobsuite_clusters = PLASMID_DETECTION.out.mobsuite_cluster_clusters
 
 }
 /*
