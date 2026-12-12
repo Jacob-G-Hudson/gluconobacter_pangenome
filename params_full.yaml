@@ -8,3 +8,6 @@ db_zenodo_id: "14897628"
 busco_completeness_threshold: 95
 checkm2_completeness_threshold: 95
 checkm2_contamination_threshold: 5
+generate_biomarker_report: FALSE
+generate_mge_report: FALSE
+mobsuite_db: "${projectDir}/raw_data/mobsuite_db"

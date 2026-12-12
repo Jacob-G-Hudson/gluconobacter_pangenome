@@ -8,6 +8,7 @@
  */
  // Modules I made myself
  include { PLASMID_EXTRACTOR } from '../modules/local/plasmid_extractor.nf'
+ include { PLASMID_TAXONOMY } from '../modules/local/plasmid_taxonomy.nf'
  
  //nf-core modules
  include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
@@ -18,31 +19,58 @@
 
     take:
     ch_samplesheet // channel: samplesheet read in from --input
-    ch_plasmids    // TODO need to make some sort of channel with the plasmid contigs, or add the gbff files to ch_samplesheet?
-    outdir
 
     main:
     // run plasmid extractor
     PLASMID_EXTRACTOR(ch_samplesheet)
 
-    // create channel with all plasmid fasta files together for mobsuite cluster
-    plasmid_fasta_ch = PLASMID_EXTRACTOR.out.plasmid_fasta.flatMap{_meta, plasmid_fasta -> plasmid_fasta}
-                                    .collect()
-                                    .map {plasmid_fasta_files ->
-                                     [[id: "all_plasmids"], plasmid_fasta_files]
-                                     }
-   // run mobsuite cluster on my high quality plasmids
-   MOBSUITE_CLUSTER(plasmid_fasta_ch)
+    // create channel with all plasmid fasta files together
+    plasmid_fasta_ch = PLASMID_EXTRACTOR.out.plasmid_fna
+      .map { _meta, fasta -> fasta }
+      .collectFile(name: 'all_candidate_plasmids.fna')
+      .map { fasta -> [[id: 'all_plasmids'], fasta] }
 
-   // run mobsuite recon on all plasmids 
-   MOBSUITE_RECON(ch_samplesheet)
+   // Make taxonomy reports for mobsuite cluster
+   PLASMID_TAXONOMY(plasmid_fasta_ch)
+
+   // Use mobsuite typer on my "good" plasmids, to make the report for CLUSTER
+   // I have no idea if this is the right way to not include the optional args
+   no_override = channel.value([])
+
+   MOBSUITE_TYPER(
+    plasmid_fasta_ch,
+    no_override, no_override, no_override, no_override,
+    no_override, no_override, no_override, no_override,
+    channel.value(params.generate_biomarker_report),
+    channel.value(params.generate_mge_report)
+    )
+
+    // Combine plasmid information for MOBSUITE_CLUSTER
+    good_plasmids_ch = plasmid_fasta_ch
+    .join(MOBSUITE_TYPER.out.report)
+    .join(PLASMID_TAXONOMY.out.taxonomy)
+
+    // build reference cluster ch for mobsuite cluster
+    // TODO move this into top level main.nf?
+      ref_cluster_ch = channel.value(
+         [[id: "mobsuite_ref_cluster"],
+          file("${params.mobsuite_db}/clusters.txt"),
+          file("${params.mobsuite_db}/ncbi_plasmid_full_seqs.fas")]
+      )
+
+      taxa_sqlite_ch = channel.fromPath("${params.mobsuite_db}/taxa.sqlite")
+
+   // run mobsuite cluster on my high quality plasmids
+   MOBSUITE_CLUSTER(good_plasmids_ch, ref_cluster_ch, taxa_sqlite_ch)
+
+   // run mobsuite recon on all samples 
+   //MOBSUITE_RECON(ch_samplesheet)
 
    // run mobsuite typer
-   MOBSUITE_TYPER(MOBSUITE_RECON.out.plasmids)
+   //MOBSUITE_TYPER(MOBSUITE_RECON.out.plasmids)
 
     emit:
-    plasmid_extractor_results     = PLASMID_EXTRACTOR.out.plasmid_extractor
-    mobsuite_cluster_results      = MOBSUITE_CLUSTER.out.output
-    mobsuite_recon_results        = MOBSUITE_RECON.out.output
-    mobsuite_typer_results        = MOBSUITE_TYPER.out.output
+    mobsuite_cluster_clusters     = MOBSUITE_CLUSTER.out.clusters
+    //mobsuite_recon_results        = MOBSUITE_RECON.out.output
+    //mobsuite_typer_results        = MOBSUITE_TYPER.out.output
  }
