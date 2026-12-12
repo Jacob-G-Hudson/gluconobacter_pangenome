@@ -45,8 +45,24 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 - Include contamination checks
 -- FCS-GX
 - Finish documentation
+-- add MiBIG input to diagram
+- Improve phylogeny
+-- shalrt and ufboot values are crap
+-- could be due to mobile elements - might be improved with a phylogeny of genes which are on the chromosome only?
+-- can also run a partition model
+-- can run without the outgroup
+-- use something like hgtector to exclude horizontally transferred genes 
 - switch to docker
 - Develop plasmid decection, clustering and distribution workflow
+-- Extract plasmids from my refernce genomes
+-- Add to mob-suite database
+-- run mob-suite on all other genomes to cluster contigs into bins
+- Further analysis of metabolites
+-- Run KEGG to look at primary metabolism?
+-- Map BGCs to plasmids
+-- Map KEGG to plasmids?
+-- Run prism4
+-- search BGC genes agains Rhizopus genome to serch for self resistance genes
 - Detection of prophages
 - Detection of AMR 
 - Detection of virulence factors

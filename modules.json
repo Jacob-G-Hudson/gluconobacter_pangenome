@@ -19,6 +19,21 @@
             "branch": "master",
             "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]
+          },
+          "mobsuite/cluster": {
+            "branch": "master",
+            "git_sha": "5e206f9b54e375acf955ff002a7315fa591b155f",
+            "installed_by": ["modules"]
+          },
+          "mobsuite/recon": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
+          "mobsuite/typer": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
           }
         }
       },
