@@ -13,22 +13,23 @@
  //nf-core modules
  include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
  include {MOBSUITE_RECON} from '../modules/nf-core/mobsuite/recon/main'
- include {MOBSUITE_TYPER} from '../modules/nf-core/mobsuite/typer/main'
+ include {MOBSUITE_TYPER as MOBSUITE_TYPER1} from '../modules/nf-core/mobsuite/typer/main'
+ include {MOBSUITE_TYPER as MOBSUITE_TYPER2} from '../modules/nf-core/mobsuite/typer/main'
 
  workflow PLASMID_DETECTION {
 
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
+    qc_genomes_ch // channel: samplesheet read in from --input, after quality control filtering
 
     main:
     // run plasmid extractor
-    PLASMID_EXTRACTOR(ch_samplesheet)
+    PLASMID_EXTRACTOR(qc_genomes_ch)
 
     // create channel with all plasmid fasta files together
     plasmid_fasta_ch = PLASMID_EXTRACTOR.out.plasmid_fna
       .map { _meta, fasta -> fasta }
       .collectFile(name: 'all_candidate_plasmids.fna')
-      .map { fasta -> [[id: 'all_plasmids'], fasta] }
+      .map { fasta -> [[id: 'reference_plasmids'], fasta] }
 
    // Make taxonomy reports for mobsuite cluster
    PLASMID_TAXONOMY(plasmid_fasta_ch)
@@ -37,7 +38,7 @@
    // I have no idea if this is the right way to not include the optional args
    no_override = channel.value([])
 
-   MOBSUITE_TYPER(
+   MOBSUITE_TYPER1(
     plasmid_fasta_ch,
     no_override, no_override, no_override, no_override,
     no_override, no_override, no_override, no_override,
@@ -47,7 +48,7 @@
 
     // Combine plasmid information for MOBSUITE_CLUSTER
     good_plasmids_ch = plasmid_fasta_ch
-    .join(MOBSUITE_TYPER.out.report)
+    .join(MOBSUITE_TYPER1.out.report)
     .join(PLASMID_TAXONOMY.out.taxonomy)
 
     // build reference cluster ch for mobsuite cluster
@@ -63,14 +64,45 @@
    // run mobsuite cluster on my high quality plasmids
    MOBSUITE_CLUSTER(good_plasmids_ch, ref_cluster_ch, taxa_sqlite_ch)
 
-   // run mobsuite recon on all samples 
-   //MOBSUITE_RECON(ch_samplesheet)
+   cluster_db_ch = MOBSUITE_CLUSTER.out.fasta
+    .join(MOBSUITE_CLUSTER.out.mash)
+    .join(MOBSUITE_CLUSTER.out.clusters)
+    .join(MOBSUITE_CLUSTER.out.blastdb)
+    .map { _meta, plasmid_db, plasmid_mash, plasmid_meta, plasmid_blastdb ->
+        [plasmid_db, plasmid_mash, plasmid_meta, plasmid_blastdb]
+    }
+
+   // Create a channel with the input for mobsuite recon
+   recon_input_ch = qc_genomes_ch
+    .combine(cluster_db_ch)
+    .map { meta, genome_fasta, plasmid_db, plasmid_mash, plasmid_meta, plasmid_blastdb ->
+        [meta, genome_fasta, plasmid_db, plasmid_mash, plasmid_meta, plasmid_blastdb]
+    }
+
+   // Run mobsuite recon on my high quality genomes, using the cluster database I just built
+   MOBSUITE_RECON(recon_input_ch)
+
+   // MOBSUITE_RECON.out.plasmids can contain multiple plasmids for each genome, so I need to flatten the channel before passing it to MOBSUITE_TYPER2 
+   recon_plasmid_ch = MOBSUITE_RECON.out.plasmids
+    .flatMap { meta, plasmid_files ->
+        (plasmid_files instanceof List ? plasmid_files : [plasmid_files]).collect { fasta ->
+            [meta + [id: "${meta.id}_${fasta.baseName}"], fasta]
+        }
+    }
 
    // run mobsuite typer
-   //MOBSUITE_TYPER(MOBSUITE_RECON.out.plasmids)
+   MOBSUITE_TYPER2(
+    recon_plasmid_ch,
+    no_override, no_override, no_override, no_override,
+    no_override, no_override, no_override, no_override,
+    channel.value(params.generate_biomarker_report),
+    channel.value(params.generate_mge_report)
+    )
 
     emit:
-    mobsuite_cluster_clusters     = MOBSUITE_CLUSTER.out.clusters
-    //mobsuite_recon_results        = MOBSUITE_RECON.out.output
-    //mobsuite_typer_results        = MOBSUITE_TYPER.out.output
+    mobsuite_cluster_clusters  = MOBSUITE_CLUSTER.out.clusters
+    mobsuite_plasmids          = MOBSUITE_RECON.out.plasmids
+    mobsuite_contig_report     = MOBSUITE_RECON.out.contig_report
+    mobsuite_chromosome        = MOBSUITE_RECON.out.chromosome
+    mobsuite_typer_results     = MOBSUITE_TYPER2.out.report
  }

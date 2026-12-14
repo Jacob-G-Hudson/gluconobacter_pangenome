@@ -62,8 +62,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     // BGC_DETECTION(bakta_gbff_ch)
 
     // // create channel with all paths together for skani
-    // // TODO check if this needs to be moved to main.nf
-    // all_file_ch = ch_samplesheet.map { _meta, all_files -> all_files }
+    // all_file_ch = qc_genomes_ch.map { _meta, all_files -> all_files }
     //                          .collect()
     //                          .map { all_files -> [[id: "all_assemblies"], all_files] }
 
@@ -71,7 +70,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     // SKANI(all_file_ch)
 
     // rubn plasmid detection workflow
-    PLASMID_DETECTION(ch_samplesheet)
+    PLASMID_DETECTION(qc_genomes_ch)
 
     def ch_versions = channel.empty()
 
@@ -115,7 +114,11 @@ workflow GLUCONOBACTERPANGENOMICS {
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
     //skani_results         = SKANI.out.skani
 
-    mobsuite_clusters = PLASMID_DETECTION.out.mobsuite_cluster_clusters
+    mobsuite_plasmids          = PLASMID_DETECTION.out.mobsuite_plasmids
+    mobsuite_contig_report     = PLASMID_DETECTION.out.mobsuite_contig_report
+    mobsuite_chromosome        = PLASMID_DETECTION.out.mobsuite_chromosome
+    mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
+
 
 }
 /*
