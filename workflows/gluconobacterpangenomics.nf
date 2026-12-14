@@ -113,11 +113,12 @@ workflow GLUCONOBACTERPANGENOMICS {
     //orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
     //skani_results         = SKANI.out.skani
-
+    genomad_results            = PLASMID_DETECTION.out.genomad_results
     mobsuite_plasmids          = PLASMID_DETECTION.out.mobsuite_plasmids
     mobsuite_contig_report     = PLASMID_DETECTION.out.mobsuite_contig_report
     mobsuite_chromosome        = PLASMID_DETECTION.out.mobsuite_chromosome
     mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
+    skani_plasmid_results      = PLASMID_DETECTION.out.skani_results
 
 
 }

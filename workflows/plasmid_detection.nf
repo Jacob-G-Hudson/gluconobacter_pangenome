@@ -9,9 +9,9 @@
  // Modules I made myself
  include { PLASMID_EXTRACTOR } from '../modules/local/plasmid_extractor.nf'
  include { PLASMID_TAXONOMY } from '../modules/local/plasmid_taxonomy.nf'
+ include { SKANI } from '../modules/local/skani.nf'
  
  //nf-core modules
- include { GENOMAD_DOWNLOAD } from '../modules/nf-core/genomad/download/main'
  include { GENOMAD_ENDTOEND } from '../modules/nf-core/genomad/endtoend/main'
 
  include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
@@ -25,18 +25,20 @@
     qc_genomes_ch // channel: samplesheet read in from --input, after quality control filtering
 
     main:
-
+    genomad_db_ch = channel.value([[id: "genomad_db"], file("${params.genomad_db}")])
     
+    GENOMAD_ENDTOEND(qc_genomes_ch, genomad_db_ch)
+
     // run plasmid extractor
-    PLASMID_EXTRACTOR(qc_genomes_ch)
+    PLASMID_EXTRACTOR(GENOMAD_ENDTOEND.out.plasmid_fasta)
 
     // create channel with all plasmid fasta files together
-    plasmid_fasta_ch = PLASMID_EXTRACTOR.out.plasmid_fna
-      .map { _meta, fasta -> fasta }
-      .collectFile(name: 'all_candidate_plasmids.fna')
-      .map { fasta -> [[id: 'reference_plasmids'], fasta] }
+     plasmid_fasta_ch = PLASMID_EXTRACTOR.out.plasmid_fna
+       .map { _meta, fasta -> fasta }
+       .collectFile(name: 'all_candidate_plasmids.fna')
+       .map { fasta -> [[id: 'reference_plasmids'], fasta] }
 
-   // Make taxonomy reports for mobsuite cluster
+   // // Make taxonomy reports for mobsuite cluster
    PLASMID_TAXONOMY(plasmid_fasta_ch)
 
    // Use mobsuite typer on my "good" plasmids, to make the report for CLUSTER
@@ -104,10 +106,23 @@
     channel.value(params.generate_mge_report)
     )
 
+    // create channel with all paths together for skani
+    all_file_ch = MOBSUITE_RECON.out.plasmids.map { _meta, all_files -> all_files }
+                             .collect()
+                             .map { all_files -> [[id: "all_plasmids"], all_files] }
+
+    // run skANI
+    SKANI(all_file_ch)
+
+
     emit:
+    genomad_results       = GENOMAD_ENDTOEND.out.genomad_results
+
     mobsuite_cluster_clusters  = MOBSUITE_CLUSTER.out.clusters
     mobsuite_plasmids          = MOBSUITE_RECON.out.plasmids
     mobsuite_contig_report     = MOBSUITE_RECON.out.contig_report
     mobsuite_chromosome        = MOBSUITE_RECON.out.chromosome
     mobsuite_typer_results     = MOBSUITE_TYPER2.out.report
+
+    skani_results         = SKANI.out.skani
  }

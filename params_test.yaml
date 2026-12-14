@@ -11,3 +11,4 @@ checkm2_contamination_threshold: 5
 generate_biomarker_report: FALSE
 generate_mge_report: FALSE
 mobsuite_db: "${projectDir}/raw_data/mobsuite_db/databases"
+genomad_db: "${projectDir}/raw_data/genomad_db/genomad_db"
