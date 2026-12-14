@@ -25,6 +25,7 @@
         -n \
         -p "plasmid.*complete" \
         -p "complete.*plasmid" \
+        -p "circular" \
         '${sample_file}' > '${prefix}_plasmids.fna'
 
     sed -i 's/ .*//' '${prefix}_plasmids.fna'
