@@ -11,6 +11,9 @@
  include { PLASMID_TAXONOMY } from '../modules/local/plasmid_taxonomy.nf'
  
  //nf-core modules
+ include { GENOMAD_DOWNLOAD } from '../modules/nf-core/genomad/download/main'
+ include { GENOMAD_ENDTOEND } from '../modules/nf-core/genomad/endtoend/main'
+
  include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
  include {MOBSUITE_RECON} from '../modules/nf-core/mobsuite/recon/main'
  include {MOBSUITE_TYPER as MOBSUITE_TYPER1} from '../modules/nf-core/mobsuite/typer/main'
@@ -22,6 +25,8 @@
     qc_genomes_ch // channel: samplesheet read in from --input, after quality control filtering
 
     main:
+
+    
     // run plasmid extractor
     PLASMID_EXTRACTOR(qc_genomes_ch)
 
