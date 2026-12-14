@@ -16,10 +16,10 @@ process SKANI{
 
     script:
     def args = task.ext.args ?: ''
-    prefix   = task.ext.prefix ?: "skani_ani_af_table"
+    prefix   = task.ext.prefix ?: "${meta.id}_skani_ani_af_table"
     """
     skani triangle \
-        ./*fna \
+        ${all_files} \
         -t ${task.cpus} \
         -o '${prefix}.tsv' \
         --medium \
