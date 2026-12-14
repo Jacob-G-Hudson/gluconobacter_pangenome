@@ -34,7 +34,7 @@ process MOBSUITE_TYPER {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     def biomarker_report_cmd = generate_biomarker_report ? "--biomarker_report_file ${prefix}_biomarker_report.txt" : ''
     def mge_report_cmd = generate_mge_report ? "--mge_report_file ${prefix}_mge_report.txt" : ''
     def plasmid_mash_db_cmd = plasmid_mash_db ? "--plasmid_mash_db ${plasmid_mash_db}" : ''
@@ -67,7 +67,7 @@ process MOBSUITE_TYPER {
 
     stub:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     echo ${args}
 

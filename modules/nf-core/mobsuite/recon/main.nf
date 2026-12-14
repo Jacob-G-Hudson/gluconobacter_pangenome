@@ -11,13 +11,13 @@ process MOBSUITE_RECON {
         'quay.io/biocontainers/mob_suite:3.1.9--pyhdfd78af_0' }"
 
     input:
-    tuple val(meta), path(fasta)
+    tuple val(meta), path(fasta), path(plasmid_db), path(plasmid_mash), path(plasmid_meta), path(plasmid_blastdb)
 
     output:
-    tuple val(meta), path("results/chromosome.fasta")    , emit: chromosome
-    tuple val(meta), path("results/contig_report.txt")   , emit: contig_report
-    tuple val(meta), path("results/plasmid_*.fasta")     , emit: plasmids        , optional: true
-    tuple val(meta), path("results/mobtyper_results.txt"), emit: mobtyper_results, optional: true
+    tuple val(meta), path("${prefix}/chromosome.fasta")    , emit: chromosome
+    tuple val(meta), path("${prefix}/contig_report.txt")   , emit: contig_report
+    tuple val(meta), path("${prefix}/plasmid_*.fasta")     , emit: plasmids        , optional: true
+    tuple val(meta), path("${prefix}/mobtyper_results.txt"), emit: mobtyper_results, optional: true
     tuple val("${task.process}"), val('mobsuite'), eval("mob_recon --version 2>&1 | sed 's/.*mob_recon //; s/ .*//'"), emit: versions_mobsuite, topic: versions
 
     when:
@@ -25,7 +25,7 @@ process MOBSUITE_RECON {
 
     script:
     def args = task.ext.args ?: ''
-    def prefix = task.ext.prefix ?: "${meta.id}"
+    prefix = task.ext.prefix ?: "${meta.id}"
     def is_compressed = fasta.getName().endsWith(".gz") ? true : false
     def fasta_name = fasta.getName().replace(".gz", "")
     """
@@ -35,9 +35,12 @@ process MOBSUITE_RECON {
 
     mob_recon \\
         --infile ${fasta_name} \\
+        --plasmid_db ${plasmid_db}\\
+        --plasmid_mash_db ${plasmid_mash} \\
+        --plasmid_meta ${plasmid_meta} \\
         ${args} \\
         --num_threads ${task.cpus} \\
-        --outdir results \\
+        --outdir ${prefix} \\
         --sample_id ${prefix}
     """
 
