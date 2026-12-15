@@ -5,3 +5,5 @@ channels:
   - bioconda
 dependencies:
   - "bioconda::mob_suite=3.1.9"
+  - "bioconda::mash=2.3"
+  - "bioconda::blast=2.17.0"

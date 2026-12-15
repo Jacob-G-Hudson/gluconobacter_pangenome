@@ -36,6 +36,7 @@ process MOBSUITE_CLUSTER {
     def ref_fasta_cmd = ref_fasta ? "--ref_fasta_file ${ref_fasta}" : ''
     def is_compressed = fasta.getName().endsWith(".gz") ? true : false
     def fasta_name = fasta.getName().replace(".gz", "")
+
     """
     if [ "${is_compressed}" == "true" ]; then
         gzip -c -d ${fasta} > ${fasta_name}
@@ -44,6 +45,7 @@ process MOBSUITE_CLUSTER {
     mkdir -p db
     ln -s ../${taxa_sqlite} db/taxa.sqlite
 
+    # run mob_cluster
     mob_cluster \\
         --mode ${mode} \\
         --infile ${fasta_name} \\
@@ -55,6 +57,15 @@ process MOBSUITE_CLUSTER {
         --num_threads ${task.cpus} \\
         --outdir ${prefix} \\
         ${args}
+
+    # Append my new sequences to the reference fasta file
+    cat ${ref_fasta} ${fasta_name} > ${prefix}/references_updated.fasta
+
+    # Recompute MASH sketch for the updated reference fasta file
+    mash sketch -i ${prefix}/references_updated.fasta -o ${prefix}/references_updated.fasta.msh
+
+    # Remake blast databases 
+    makeblastdb -in ${prefix}/references_updated.fasta -dbtype nucl
 
     [ -s ${prefix}/clusters.txt ] || { echo "mob_cluster failed, see log above" >&2; exit 1; }
     """
