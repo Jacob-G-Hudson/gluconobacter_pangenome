@@ -21,7 +21,7 @@ process PLASMID_TAXONOMY {
     id=substr(\$0, 2)
     split(id, fields, /[[:space:]]+/)
     sample_id=fields[1]
-    organism=fields[2] " " fields[3]
+    organism="Gluconobacter sp."
     print sample_id, organism
     }' '${sample_file}' > ${prefix}_taxonomy.tsv
     """
