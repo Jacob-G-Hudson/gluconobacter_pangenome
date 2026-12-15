@@ -59,10 +59,12 @@ process MOBSUITE_CLUSTER {
         ${args}
 
     # Append my new sequences to the reference fasta file
-    cat ${ref_fasta} ${fasta_name} > ${prefix}/references_updated.fasta
+    cat ${fasta_name} >> ${prefix}/references_updated.fasta
 
     # Recompute MASH sketch for the updated reference fasta file
-    mash sketch -i ${prefix}/references_updated.fasta -o ${prefix}/references_updated.fasta.msh
+    mash sketch -i ${prefix}/references_updated.fasta \\
+                -o ${prefix}/references_updated.fasta.msh \\
+                -p ${task.cpus}
 
     # Remake blast databases 
     makeblastdb -in ${prefix}/references_updated.fasta -dbtype nucl
