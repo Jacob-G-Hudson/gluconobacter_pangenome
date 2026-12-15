@@ -14,10 +14,10 @@ process MOBSUITE_RECON {
     tuple val(meta), path(fasta), path(plasmid_db), path(plasmid_mash), path(plasmid_meta), path(plasmid_blastdb)
 
     output:
-    tuple val(meta), path("${prefix}/${prefix}_chromosome.fasta")    , emit: chromosome
-    tuple val(meta), path("${prefix}/${prefix}_contig_report.txt")   , emit: contig_report
-    tuple val(meta), path("${prefix}/${prefix}_plasmid_*.fasta")     , emit: plasmids        , optional: true
-    tuple val(meta), path("${prefix}/${prefix}_mobtyper_results.txt"), emit: mobtyper_results, optional: true
+    tuple val(meta), path("${prefix}/${prefix}.chromosome.fasta")    , emit: chromosome
+    tuple val(meta), path("${prefix}/${prefix}.contig_report.txt")   , emit: contig_report
+    tuple val(meta), path("${prefix}/${prefix}.plasmid_*.fasta")     , emit: plasmids        , optional: true
+    tuple val(meta), path("${prefix}/${prefix}.mobtyper_results.txt"), emit: mobtyper_results, optional: true
     tuple val("${task.process}"), val('mobsuite'), eval("mob_recon --version 2>&1 | sed 's/.*mob_recon //; s/ .*//'"), emit: versions_mobsuite, topic: versions
 
     when:
@@ -41,7 +41,8 @@ process MOBSUITE_RECON {
         ${args} \\
         --num_threads ${task.cpus} \\
         --outdir ${prefix} \\
-        --sample_id ${prefix}
+        --sample_id ${prefix} \\
+        --prefix '${prefix}' 
     """
 
     stub:
