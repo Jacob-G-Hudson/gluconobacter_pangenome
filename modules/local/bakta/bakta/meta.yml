@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+# # TODO nf-core: Add a description of the module and list keywords
+name: "bakta_bakta"
+description: write your description here
+keywords:
+  - sort
+  - example
+  - genomics
+tools:
+  ## TODO nf-core: Add a description and other details for the software below
+  - "bakta":
+      description: "Rapid & standardized annotation of bacterial genomes, MAGs & plasmids."
+      homepage: "https://github.com/oschwengers/bakta/blob/v1.12.2/README.md"
+      documentation: "https://github.com/oschwengers/bakta/blob/v1.12.2/README.md"
+      tool_dev_url: "https://github.com/oschwengers/bakta"
+      doi: ""
+      licence: ["GPL v3-or-later"]
+      identifier: biotools:bakta
+
+input:
+  # TODO nf-core: Update the information obtained from bio.tools and make sure that it is correct
+  - - meta:
+        type: map
+        description: Groovy Map containing sample information. e.g. `[
+          id:'sample1' ]`
+    - sequence_assembly:
+        type: file
+        description: sequence_assembly file
+        pattern: "*.{fasta}"
+        ontologies:
+          - edam: http://edamontology.org/data_0925 # Sequence assembly
+          - edam: http://edamontology.org/format_1929 # FASTA
+  - - meta2:
+        type: map
+        description: Groovy Map containing sample information. e.g. `[
+          id:'sample1' ]`
+    - sequence_features_metadata:
+        type: file
+        description: sequence_features_metadata file
+        pattern: "*.{tsv}"
+        ontologies:
+          - edam: http://edamontology.org/data_2914 # Sequence features metadata
+          - edam: http://edamontology.org/format_3475 # TSV
+  - - meta3:
+        type: map
+        description: Groovy Map containing sample information. e.g. `[
+          id:'sample1' ]`
+    - sequence_coordinates:
+        type: file
+        description: sequence_coordinates file
+        pattern: "*.{gff3}"
+        ontologies:
+          - edam: http://edamontology.org/data_2012 # Sequence coordinates
+          - edam: http://edamontology.org/format_1975 # GFF3
+  - - meta4:
+        type: map
+        description: Groovy Map containing sample information. e.g. `[
+          id:'sample1' ]`
+    - protein_sequence_record:
+        type: file
+        description: protein_sequence_record file
+        pattern: "*.{fasta}"
+        ontologies:
+          - edam: http://edamontology.org/data_2886 # Protein sequence record
+          - edam: http://edamontology.org/format_1929 # FASTA
+  - - meta5:
+        type: map
+        description: Groovy Map containing sample information. e.g. `[
+          id:'sample1' ]`
+    - hidden_markov_model:
+        type: file
+        description: hidden_markov_model file
+        pattern: "*.{hmmer3}"
+        ontologies:
+          - edam: http://edamontology.org/data_1364 # Hidden Markov model
+          - edam: http://edamontology.org/format_3329 # HMMER3
+output:
+  # TODO nf-core: Update the information obtained from bio.tools and make sure that it is correct
+  feature_table:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information. e.g. `[
+            id:'sample1' ]`
+      - "*.{genbank,json,embl,gff3,tsv}":
+          type: file
+          description: feature_table file
+          pattern: "*.{genbank,json,embl,gff3,tsv}"
+          ontologies:
+            - edam: http://edamontology.org/data_1270 # Feature table
+            - edam: http://edamontology.org/format_1936 # GenBank format
+            - edam: http://edamontology.org/format_3464 # JSON
+            - edam: http://edamontology.org/format_1927 # EMBL format
+            - edam: http://edamontology.org/format_1975 # GFF3
+            - edam: http://edamontology.org/format_3475 # TSV
+  protein_sequence_record:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information. e.g. `[
+            id:'sample1' ]`
+      - "*.{fasta}":
+          type: file
+          description: protein_sequence_record file
+          pattern: "*.{fasta}"
+          ontologies:
+            - edam: http://edamontology.org/data_2886 # Protein sequence record
+            - edam: http://edamontology.org/format_1929 # FASTA
+  nucleic_acid_sequence_record:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information. e.g. `[
+            id:'sample1' ]`
+      - "*.{fasta}":
+          type: file
+          description: nucleic_acid_sequence_record file
+          pattern: "*.{fasta}"
+          ontologies:
+            - edam: http://edamontology.org/data_2887 # Nucleic acid sequence record
+            - edam: http://edamontology.org/format_1929 # FASTA
+  plot:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information. e.g. `[
+            id:'sample1' ]`
+      - "*.{png,svg}":
+          type: file
+          description: plot file
+          pattern: "*.{png,svg}"
+          ontologies:
+            - edam: http://edamontology.org/data_2884 # Plot
+            - edam: http://edamontology.org/format_3603 # PNG
+            - edam: http://edamontology.org/format_3604 # SVG
+  score:
+    - - meta:
+          type: map
+          description: Groovy Map containing sample information. e.g. `[
+            id:'sample1' ]`
+      - "*.{tsv}":
+          type: file
+          description: score file
+          pattern: "*.{tsv}"
+          ontologies:
+            - edam: http://edamontology.org/data_1772 # Score
+            - edam: http://edamontology.org/format_3475 # TSV
+  versions_bakta:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bakta:
+          type: string
+          description: The name of the tool
+      - bakta --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - bakta:
+          type: string
+          description: The name of the tool
+      - bakta --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@Jacob-G-Hudson"
+maintainers:
+  - "@Jacob-G-Hudson"
