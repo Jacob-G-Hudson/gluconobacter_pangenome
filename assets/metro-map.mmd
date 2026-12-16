@@ -46,8 +46,10 @@ graph LR
         antismash([Antismash])
         bigscape_bigscape([Bigscape])
         bgccs([BGC Clusters])
+        MIBiG([MIBiG])
 
         antismash -->|bgc| bigscape_bigscape
+        MIBiG --> |bgc| bigscape_bigscape
         bigscape_bigscape --> |bgc| bgccs
     end
 
@@ -55,13 +57,13 @@ graph LR
     
     subgraph plasmid_clustering [Plasmid Reconstruction]
     	genomad([geNomad])
-    	plasmid_extractor([Plasmid Extractor\n(Extract High Quality Plasmids)])
+    	plasmid_extractor([Circular Plasmids])
         plasmid_taxonomy([Plasmid Taxonomy])
-        mobsuite_typer([Mob-Suite Typer])
+        mobsuite_typer([MOB-typer])
         reference_plasmids([Reference Plasmids])
-        mobsuite_cluster([Mobsuite-cluster])
-        mobsuite_recon([Mobsuite-recon])
-        reconstructed_plasmids([Reconstructed Plasmids])
+        mobsuite_cluster([MOB-cluster])
+        mobsuite_recon([MOB-recon])
+        reconstructed_plasmids([Plasmids])
         
         genomad --> |plasmids| plasmid_extractor
         plasmid_extractor --> |plasmids| plasmid_taxonomy
@@ -86,4 +88,4 @@ graph LR
     bakta --> |protein| orthofinder
     bakta --> |protein| antismash
 
-%%metro edits: v1.H4sIAAAAAAAACpWU227jIBCG34VrFnE0xhf7IlGEHGecWoqNF0i1UdV3X-HErYmjjXuVwUHfP_xz-EBDa3uI3tl38KFzA6qQIIJQhBEcuxhQtftAbkQV6t072ABNTLcwmqMKHU6NPUL8-ucArfOAqh0TghGDeUH3GNVtBI-qnTKMFApruf_Er8iN82BPMLge7Ph2PbsTDNcnCnopUFCZBDijGxRO50vjBneomwh-rIdJrGvCUkQxTZTKRaSihE7fXmuM5zr03dE250uI4LvhtKRLrYl48Oj-BMlX-FjP-Hs02Z_ny5TkxGDBlsiSlwnJ-Mr3Z8juFJp6BDsHGV4WnMgHvBaKsK347k_0kDMLzYjGLHPBSEE4FnSLCX3dtjE3gdEVsRQF0VuJ7hAuXYS5bEu4KQwpsFBLNqNMEY7luiX-B_fQPMwMNWVyN2czqn5KjtcxT7pkmrCHshlBN-fsfHxzbTcccyyTEyM3WpeCSLXR6eeTrRVfYY0pfoC9j12s_7rB9RldiyIVkK2bY5sXU9lC9JcmwtHelfIhZLpMQ_hQx1KRrZUMIzQdhLn_crqhMnU3z-kifUyr5DU9-q6vz_nEGLZyvCwNMc8cH51P8zb9PFtx1sIQ_dWeIZ_L27rLnZ_XnViIeHeJYMPbbflMp5c6v37nc1W1dYj1Un0pv5OGf8WKT3Gq1nIEF0kus0x3tJ5Dxm5tg7_n9NU7PLTgYWjgq3cWud8fVz1rq53SKnWukXu8Kwv9HZspVime15PM8teUp1Kq2xUuiSrng5oOUsvpZfc9Jvf7z_3nP37hAgIiCAAA
+%%metro edits: v1.H4sIAAAAAAAACq1Yy46rOBD9F69p5DeGRS9mM5rF_YIoQoQ4CXMTSIPTt6NW_n1k82gbCND0rFJGzvGpcrlO2Z8gP8QXqcoifpdllRU5iADxiQ-BB-Q-UxWINp-guIIIXIp3GVcyVXqWB1orAkeZFxcZv6XAAzt5KEoJog3GXgC3HkgOSpYg2iCK_YB5mIntw5tFPN_SIi92SapkeU1ys0KWVvYClAp3BRJwDwVwAfz1nFSXbB-n51ulZJnlRwcYCQ9zG5kh6GOPQgu7AYt3u-LDwd4d03gvVbdqC_sJPkCEIA195oE7iDCHHvijf6kHTiBCgj66Fc1kBrFP6slhPZdB5vN6NoaPeS5pUcq42Z3r6X4ujjK_T3AKmmVIQ4nC55QwW8dpLFkMNsY2B0KfcUCI6USqOYg6hoT4mNXz4RISkwlgVtFJYG8TE8hvVhATUSGh6EdF4EcvI1XSZmRjReDXP39lf9tJiGCod4WETh4KsxDCgyQfgUxylVWXpDqNwaIxWE4XwO6OqXsOEWZMQzIbMgzoNyCzY5UmVxm3hgOPwiG8oOgb8LcqLRxIXSiwjYcR1wmExaA4jeClJ5n-_oUHiHwEkeAliOZMJHsbkUHa36WQ6yI0LHDPAKWzTQL2fEYB1OeIwCUMszdVSndfCNL74nodBMTnHhZLOF6Sw0GN7LSLyKnw0VLEYlfdMiXbY22DByEZZhEnfsgWhrQDL2XqFPaNEOEw_zFcAa3uV5c1F_0sCEK0HLgo1ak4ZPneRUWIDAPNBNNHalmkx8Rkg0gwhBWEfwO2KcvyQ5VJqgqHNeP9WHC2_ES00Cr5KPLi4hDneBBlJJZH-e2WnDN1jw_ZuZd0OAz7hSYMF544k2aVKm-pkvu4oe-c6JCO5J34Rt5Vv5M8G0sMPJIYZJHoVFeZZrJqT6ArFAwGA_QwIL5Yiq7K7JKcR8SnV4UQ1JjDnLsWpa445icCcfzvLa8bhK4piWP5kam4zI4npzaRgWToL8OddFdwesE4lrkq7_FZ9spe3X_1ij18IsnuAqMN3sxCvd2tFyJwOlbzAeKDANGxVHdhh33YM_K6HxsNEUVWiM7JTp7jKtvLye4K7OS5-AM6LJDsincJ5mDGOqrmr19QNfQc1FDxV3IaCPNKQn01XgvzXIJXOvhUd3_KsC-2K_HGNXals2O6uhZqQktXujqhoStJzorcStwJGVrp-0B65piVxU3JuDrV1xkzaivRy-vgxhPtjs7rydf9j269DULYHrBa9-tBczuiW6s0fl0U9ZwAIj9sbWJsLrbe1yVKbLcztOek8uX12YuNXc-jQ1KpxHGz01XznKMt241WY716noADC2Pb-rkb04I06QARtmW0qlOt505Roue1Wka-58PzmFsuPW1ComtZKJk5d5kNY6JJFQQx9Zk7qL2yOhbbMSr0LujZ2tKti2f3Mf-7Y7PNz6yDTT9EJ9wg0HJDD-bc6Ji8vPar0Cif7tZkKFFoD5pu3Aza5tkl212v9BzBobkrGzvUNjH_7XrsBewn8__ltelbRg5C16B1TxdOQfpKcG_DELUGtB4EZtC9cfyUqNs2TPKlhLQWJ_V9yrrTP_VCUO6HrR0Y2_hgXf3nnCjlQZYyT2UnfRbxxrNo7OpXx9jIQYA6i9JGFdrHjp4omOAyomfwkPukHQTYDGhQJ1HzKGInyyFTcZrk74lm0RgR6L44L6fQPITWr6aIU2JeQTkSvUdT2LyX-oTXUyEP9ML1bOpz-nhsH_8BvWYXmaAYAAA

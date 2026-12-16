@@ -78,21 +78,21 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 
 ## TODO 
 - Include contamination checks
--- FCS-GX
+   - FCS-GX
 - Improve phylogeny
--- Replace UF-Boot and sh-ALRT with concordacne factors
--- Use partition model
--- Use nucleotide sequences
--- Use HGtector to remove horizontally transferred sequences
+   - Replace UF-Boot and sh-ALRT with concordacne factors
+   - Use partition model
+   - Use nucleotide sequences
+   - Use HGtector to remove horizontally transferred sequences
 - switch to docker
 - Develop plasmid decection, clustering and distribution workflow
--- Develop methodology for clustering plasmids
+   - Develop methodology for clustering plasmids
 - Further analysis of metabolites
--- Run KEGG to look at primary metabolism?
--- Map BGCs to plasmids
--- Map KEGG to plasmids?
--- Run prism4
--- search BGC genes agains Rhizopus genome to serch for self resistance genes
+   - Run KEGG to look at primary metabolism?
+   - Map BGCs to plasmids
+   - Map KEGG to plasmids?
+   - Run prism4
+   - search BGC genes agains Rhizopus genome to serch for self resistance genes
 - Cluster prophages detected by geNomad
 - Detection of AMR 
 - Detection of virulence factors
