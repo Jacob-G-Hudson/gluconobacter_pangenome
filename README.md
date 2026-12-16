@@ -4,28 +4,51 @@ This is a bioinformatics pipeline for examining the distribution of biosynthetic
 
 ![Pipeline workflow schematic](docs/images/metro_map.svg)
 
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->
+**Genome QC**
+- BUSCO completeness check
+- CheckM2 completeness and contamination check 
+- Filter genomes with quality ≥ --busco_completeness_threshold & quality ≥ --CheckM2_completeness_threshold & contamination ≤ --checkm2_contamination_threshold
+
+**Gene Prediction**
+- Bakta predict genes
+
+**BGC Detection**
+- antiSMASH identify BGCs
+- BiG-SCAPE cluster BGCs into families with MIBiG reference database
+
+**Species Clustering**
+- skani calculate average nucleotide identity (ANI)
+- Orthofinder identify single-copy orthologues (SCOs)
+- MAFFT align each SCO
+- trimAL trim alignments
+- IQ-Tree produce concatenated gene phylogeny
+- Taxonomic identification of strains using phylogeny and ANI
+
+**Plasmid Reconstruction**
+- geNomad idenitfy all plasmid sequences
+- Extract high-confidence plasmid sequences
+- MOB-cluster add plasmid sequences to reference plasmid database
+- MOB-recon reconstiture plasmids from all genomes
+
+
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
+
 
 First, prepare a samplesheet with your input data that looks as follows:
 
 `samplesheet.csv`:
 
 ```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+accession,organism_name,full_species,genus,species,strain,level,full_path
+GCA_000011685.1,Gluconobacter oxydans 621H,Gluconobacter oxydan,Gluconobacter,oxydans,621H, Complete Genome,./raw_data/genomes/NCBI_gluconobacter/ncbi_dataset/data/GCA_000011685.1/GCA_000011685.1_ASM1168v1_genomic.fna
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
--->
+Each row represents a genome, metadata about the genome, and finally a link to the file. The script ./R_code/create_sample_sheet.R is provided which takes the metadata provided by NCBI datasets, and produces a sample sheet in the correct format. 
 
 Now, you can run the pipeline using:
 
@@ -34,8 +57,20 @@ Now, you can run the pipeline using:
 ```bash
 nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
    -profile <docker/singularity/.../institute> \
-   --input samplesheet.csv \
-   --outdir <OUTDIR>
+   --samplesheet sample_sheet.csv \
+   --outdir <OUTDIR> \
+   --bakta_db: "${projectDir}/raw_data/bakta_db_light/unpacked/db-light"
+   --busco_download_path: "${projectDir}/raw_data/busco_downloads"
+   --antismash_db: "${projectDir}/raw_data/antismash_db"
+   --pfam_db: "${projectDir}/raw_data/antismash_db/pfam/35.0/Pfam-A.hmm"
+   --db_zenodo_id: "14897628"
+   --busco_completeness_threshold: 95
+   --checkm2_completeness_threshold: 95
+   --checkm2_contamination_threshold: 5
+   --generate_biomarker_report: FALSE
+   --generate_mge_report: FALSE
+   --mobsuite_db: "${projectDir}/raw_data/mobsuite_db/databases"
+   --genomad_db: "${projectDir}/raw_data/genomad_db/genomad_db"
 ```
 
 > [!WARNING]
@@ -44,26 +79,21 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 ## TODO 
 - Include contamination checks
 -- FCS-GX
-- Finish documentation
--- add MiBIG input to diagram
 - Improve phylogeny
--- shalrt and ufboot values are crap
--- could be due to mobile elements - might be improved with a phylogeny of genes which are on the chromosome only?
--- can also run a partition model
--- can run without the outgroup
--- use something like hgtector to exclude horizontally transferred genes 
+-- Replace UF-Boot and sh-ALRT with concordacne factors
+-- Use partition model
+-- Use nucleotide sequences
+-- Use HGtector to remove horizontally transferred sequences
 - switch to docker
 - Develop plasmid decection, clustering and distribution workflow
--- Extract plasmids from my refernce genomes
--- Add to mob-suite database
--- run mob-suite on all other genomes to cluster contigs into bins
+-- Develop methodology for clustering plasmids
 - Further analysis of metabolites
 -- Run KEGG to look at primary metabolism?
 -- Map BGCs to plasmids
 -- Map KEGG to plasmids?
 -- Run prism4
 -- search BGC genes agains Rhizopus genome to serch for self resistance genes
-- Detection of prophages
+- Cluster prophages detected by geNomad
 - Detection of AMR 
 - Detection of virulence factors
 
@@ -72,9 +102,8 @@ nextflow run Jacob-G-Hudson/gluconobacterpangenomics \
 
 Jacob-G-Hudson/gluconobacter_pangenome was originally written by Jacob Hudson.
 
-We thank the following people for their extensive assistance in the development of this pipeline:
-
 <!-- TODO nf-core: If applicable, make list of people who have also contributed -->
+<!-- We thank the following people for their extensive assistance in the development of this  pipeline: --!>
 
 ## Contributions and Support
 
