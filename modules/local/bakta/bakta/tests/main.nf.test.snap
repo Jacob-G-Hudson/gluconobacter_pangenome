@@ -1,0 +1,836 @@
+{
+    "GCA_000011685.1 - fasta - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gff3:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "10": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "11": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "12": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "13": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.svg:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "14": [
+                    [
+                        "BAKTA_BAKTA",
+                        "bakta",
+                        "1.12.2"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gbff:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.embl:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.ffn:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.faa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "7": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.inference.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "8": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "9": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.faa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "annotation_tsv": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "embl": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.embl:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "faa": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.faa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "ffn": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.ffn:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "fna": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.fna:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "gbff": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gbff:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "gff3": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gff3:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hypotheticals_faa": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.faa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "hypotheticals_tsv": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "inference": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.inference.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "png": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "svg": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.svg:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "txt": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_bakta": [
+                    [
+                        "BAKTA_BAKTA",
+                        "bakta",
+                        "1.12.2"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-17T13:17:58.789952032",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "GCA_000011685.1 - fasta": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.tsv:md5,5aa711512eb831b1403e04b4dba58598"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gff3:md5,3785b2d0e8f9fedbe401fb2bde7402ec"
+                    ]
+                ],
+                "10": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.txt:md5,4f80e892195a03e29bfa4ca15be1c036"
+                    ]
+                ],
+                "11": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.json:md5,bc1dd8335585b2f19f3df13f4daad15b"
+                    ]
+                ],
+                "12": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.png:md5,7edac4c2a37e2d1c27e8d40ad545db25"
+                    ]
+                ],
+                "13": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.svg:md5,00ddc87791ed49d11e2de0236a3fd56c"
+                    ]
+                ],
+                "14": [
+                    [
+                        "BAKTA_BAKTA",
+                        "bakta",
+                        "1.12.2"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gbff:md5,f63db3dd4df4ab4f2c53e5e55a4a1113"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.embl:md5,7955e0c25fb14830514a48b59815cda4"
+                    ]
+                ],
+                "4": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.fna:md5,8ccd3313163cb8d5aeadf7ae8d165a9d"
+                    ]
+                ],
+                "5": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.ffn:md5,d7d7246284d2ba9b363c2e5682d5f5b2"
+                    ]
+                ],
+                "6": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.faa:md5,e39860b9e1bae8a077fc81916149f11e"
+                    ]
+                ],
+                "7": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.inference.tsv:md5,469d94fe87c8784ae49614ec2419ffd8"
+                    ]
+                ],
+                "8": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.tsv:md5,895e51e7812d9fd097bf3e27ce675ff1"
+                    ]
+                ],
+                "9": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.faa:md5,a57eaf3328b971adf91f26e2ec4f6c13"
+                    ]
+                ],
+                "annotation_tsv": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.tsv:md5,5aa711512eb831b1403e04b4dba58598"
+                    ]
+                ],
+                "embl": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.embl:md5,7955e0c25fb14830514a48b59815cda4"
+                    ]
+                ],
+                "faa": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.faa:md5,e39860b9e1bae8a077fc81916149f11e"
+                    ]
+                ],
+                "ffn": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.ffn:md5,d7d7246284d2ba9b363c2e5682d5f5b2"
+                    ]
+                ],
+                "fna": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.fna:md5,8ccd3313163cb8d5aeadf7ae8d165a9d"
+                    ]
+                ],
+                "gbff": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gbff:md5,f63db3dd4df4ab4f2c53e5e55a4a1113"
+                    ]
+                ],
+                "gff3": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.gff3:md5,3785b2d0e8f9fedbe401fb2bde7402ec"
+                    ]
+                ],
+                "hypotheticals_faa": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.faa:md5,a57eaf3328b971adf91f26e2ec4f6c13"
+                    ]
+                ],
+                "hypotheticals_tsv": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.hypotheticals.tsv:md5,895e51e7812d9fd097bf3e27ce675ff1"
+                    ]
+                ],
+                "inference": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.inference.tsv:md5,469d94fe87c8784ae49614ec2419ffd8"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.json:md5,bc1dd8335585b2f19f3df13f4daad15b"
+                    ]
+                ],
+                "png": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.png:md5,7edac4c2a37e2d1c27e8d40ad545db25"
+                    ]
+                ],
+                "svg": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.svg:md5,00ddc87791ed49d11e2de0236a3fd56c"
+                    ]
+                ],
+                "txt": [
+                    [
+                        {
+                            "id": "test",
+                            "organism_name": "Gluconobacter_oxydans_621H",
+                            "full_species": "Gluconobacter_oxydans",
+                            "genus": "Gluconobacter",
+                            "species": "oxydans",
+                            "strain": "621H",
+                            "level": "Complete Genome"
+                        },
+                        "test.txt:md5,4f80e892195a03e29bfa4ca15be1c036"
+                    ]
+                ],
+                "versions_bakta": [
+                    [
+                        "BAKTA_BAKTA",
+                        "bakta",
+                        "1.12.2"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-17T13:16:09.034755521",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
