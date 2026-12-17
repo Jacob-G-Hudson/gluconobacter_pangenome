@@ -8,7 +8,7 @@ include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 
 // Modules I made myself
-include { BAKTA                  } from '../modules/local/bakta.nf'
+include { BAKTA_BAKTA            } from '../modules/local/bakta/bakta/main.nf'
 include { SKANI                  }  from '../modules/local/skani.nf'
 
 // workflows I made myself
@@ -49,7 +49,11 @@ workflow GLUCONOBACTERPANGENOMICS {
         }
 
     // run bakta to annotate genomes
-    // BAKTA(qc_genomes_ch)
+    BAKTA_BAKTA(qc_genomes_ch,
+                tuple([], []),
+                tuple([], []),
+                tuple([], []),
+                tuple([], []))
 
     // // Create channels of bakta results for CORE_GENOME_PHYLOGENY and BGC_DETECTION
     // bakta_faa_ch  = BAKTA.out.faa
@@ -70,7 +74,7 @@ workflow GLUCONOBACTERPANGENOMICS {
     // SKANI(all_file_ch)
 
     // rubn plasmid detection workflow
-    PLASMID_DETECTION(qc_genomes_ch)
+    //PLASMID_DETECTION(qc_genomes_ch)
 
     def ch_versions = channel.empty()
 
@@ -108,17 +112,17 @@ workflow GLUCONOBACTERPANGENOMICS {
     busco_results         = GENOME_QC.out.busco
     checkm2_results       = GENOME_QC.out.checkm2
 
-    //bakta_results         = BAKTA.out.bakta
+    bakta_results         = BAKTA_BAKTA.out.annotation_tsv
 
     //orthofinder_results = CORE_GENOME_PHYLOGENY.out.orthofinder
     //iqtree_results      = CORE_GENOME_PHYLOGENY.out.iqtree
     //skani_results         = SKANI.out.skani
-    genomad_results            = PLASMID_DETECTION.out.genomad_results
-    mobsuite_plasmids          = PLASMID_DETECTION.out.mobsuite_plasmids
-    mobsuite_contig_report     = PLASMID_DETECTION.out.mobsuite_contig_report
-    mobsuite_chromosome        = PLASMID_DETECTION.out.mobsuite_chromosome
-    mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
-    skani_plasmid_results      = PLASMID_DETECTION.out.skani_results
+    // genomad_results            = PLASMID_DETECTION.out.genomad_results
+    // mobsuite_plasmids          = PLASMID_DETECTION.out.mobsuite_plasmids
+    // mobsuite_contig_report     = PLASMID_DETECTION.out.mobsuite_contig_report
+    // mobsuite_chromosome        = PLASMID_DETECTION.out.mobsuite_chromosome
+    // mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
+    // skani_plasmid_results      = PLASMID_DETECTION.out.skani_results
 
 
 }
