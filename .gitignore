@@ -4,6 +4,7 @@ notebook.txt
 raw_data/
 results/
 test_results/
+data/
 
 # Ignore nextflow work directory and log files
 .nextflow/
