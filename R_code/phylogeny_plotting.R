@@ -29,6 +29,8 @@ busco_dir              <- "./results/full/busco/"
 checkm2_dir            <- "./results/full/checkm2/"
 samplesheet_file       <- "./raw_data/sample_sheet_full.csv"
 orthofinder_dir        <- "./results/full/orthofinder"
+plasmid_ani_file       <- "./results/full/skani/all_plasmids_skani_ani_af_table.tsv"
+mob_recon_dir          <- "./results/full/mobsuite/"
 
 A4_width  <- 21 - 2.54 - 2.54
 A4_height <- 29.7 - 2.54 - 2.54
@@ -776,6 +778,224 @@ bigscape_heatmap_legend <- get_legend(bigscape_heatmap)
 bigscape_heatmap        <- bigscape_heatmap +
   theme(legend.position = "none")
 
+
+# Analyse the plasmid clusters we have in our dataset from mob-recon -----
+plasmid_contig_report_files <- list.files(path = mob_recon_dir,
+                                          pattern = "*contig_report.txt",
+                                          full.names = TRUE,
+                                          recursive = TRUE)
+
+plasmid_contig_report_files <- plasmid_contig_report_files[!grepl("^.*/contig_report.txt$", plasmid_contig_report_files)]
+
+
+plasmid_contig_reports <- lapply(X = plasmid_contig_report_files,
+                                 FUN = delim_read,
+                                 sep = "\t") %>%
+  bind_rows() %>%
+  left_join(strain_metadata,
+            by = c("sample_id" = "accession")) %>%
+  rename(accession = sample_id) %>%
+  filter(molecule_type == "plasmid") %>%
+  mutate(plasmid_annotation = case_when(grepl("novel", primary_cluster_id) ~ "Novel",
+                                        .default = primary_cluster_id))
+
+plasmid_statistics <- plasmid_contig_reports %>%
+  group_by(plasmid_annotation) %>%
+  summarise(n = n())
+
+plasmid_presence_absence <- plasmid_contig_reports %>%
+  select(accession, plasmid_annotation) %>%
+  distinct() %>%
+  mutate(presence = 1)
+
+plasmid_presence_absence_matrix <- expand_grid(accession          = strain_metadata$accession,
+                                               plasmid_annotation = unique(plasmid_contig_reports$plasmid_annotation)) %>%
+  left_join(plasmid_presence_absence,
+            by = c("accession", "plasmid_annotation")) %>%
+  mutate(presence = case_when(is.na(presence) ~ 0,
+                              .default = presence)) %>%
+  pivot_wider(values_from = presence,
+              names_from  = accession,
+              values_fill = 0) %>%
+  column_to_rownames(var = "plasmid_annotation")
+
+## Exploratory plotting -----
+### cluster_plasmid presence ----
+plasmid_distance_matrix <-dist(plasmid_presence_absence_matrix,
+                               method = "binary")
+
+plasmid_seriation <- seriate(plasmid_distance_matrix,
+                             method = "OLO",
+                             control = list(method = "average"))
+
+plasmid_order_seriate <- unique(plasmid_presence_absence$plasmid_annotation)[get_order(plasmid_seriation)]
+
+plasmid_heatmap_data <- plasmid_presence_absence_matrix %>%
+  rownames_to_column(var = "plasmid_annotation") %>%
+  pivot_longer(cols = -plasmid_annotation,
+               names_to = "accession",
+               values_to = "presence") %>%
+  mutate(accession = factor(accession, levels = phylogeny_order),
+         plasmid_annotation = factor(plasmid_annotation, levels = plasmid_order_seriate),
+         presence = factor(presence)) %>%
+  filter(!is.na())
+
+plasmid_heatmap <- ggplot(data = plasmid_heatmap_data,
+                          mapping = aes(x = plasmid_annotation,
+                                        y = accession,
+                                        fill = presence)) +
+  geom_tile(show.legend = FALSE) +
+  geom_hline(data = ani_boundaries,
+             mapping = aes(yintercept = boundary),
+             linetype = "dashed",
+             linewidth = 0.25,
+             colour = "grey40") +
+  scale_x_discrete(name = NULL) +
+  scale_y_discrete(name = NULL) +
+  scale_fill_manual(values = c("0" = "white", "1" = "steelblue")) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 90,
+                                   vjust = 0.5,
+                                   hjust = 1),
+        axis.text.y = element_blank(),
+        axis.ticks.y = element_blank())
+
+plasmid_heatmap
+
+
+# Cluster plasmids and make heatmap --------------------------------------------
+raw_plasmid_ani <- read.delim(file = plasmid_ani_file,
+                      sep  = "\t",
+                      header = TRUE) 
+
+all_plasmids <- union(raw_plasmid_ani$Ref_file, raw_plasmid_ani$Query_file)
+
+n_novel_plasmids <- length(all_plasmids[grepl("novel", all_plasmids)])
+
+### Make all pairs
+plasmid_ani_complete <- combn(all_plasmids, 2) %>%
+  t() %>%
+  as_tibble(.name_repair = "minimal") %>%
+  setNames(c("plasmid_A", "plasmid_B")) %>%
+  ### Sort pairs to ensure consistency
+  transmute(A = pmax(plasmid_A, plasmid_B),
+            B = pmin(plasmid_A, plasmid_B)) %>%
+  rename(plasmid_A = A,
+         plasmid_B = B) %>%
+  ### Join in the ani values I have
+  left_join(raw_plasmid_ani %>%
+              transmute(plasmid_A = pmax(Ref_file, Query_file),
+                        plasmid_B = pmin(Ref_file, Query_file),
+                        ANI      = ANI),
+            by = c("plasmid_A", "plasmid_B"))
+
+### Plot distribution
+species_cutoff <- 90
+
+par(mfrow = c(5, 2))
+for(AF_cutoff in seq(0, 100, 10)){
+  
+  
+  
+  plasmid_ani_distribution <- ggplot(data    = raw_plasmid_ani %>%
+                                       filter(Align_fraction_ref >= AF_cutoff &
+                                              Align_fraction_query >= AF_cutoff),
+                                     mapping = aes(x = ANI)) +
+    geom_histogram(binwidth = 0.05) +
+    geom_vline(xintercept = species_cutoff,
+               linetype = "dashed") +
+    scale_x_continuous(expand = c(0, 0),
+                       breaks = c(seq(75, 100, 5), species_cutoff),
+                       name   = "Average Nucleotide Identity (%)") +
+    scale_y_continuous(expand = c(0, 0),
+                       name = "Pais of Plasmids") +
+    coord_cartesian(xlim = c(75, 100.1),
+                    ylim = c(0, 400)) +
+    labs(title = AF_cutoff) +
+    theme_bw() +
+    theme(text = element_text(size = 8))
+  
+  plasmid_ani_distribution
+  
+}
+
+
+ggsave(filename = "ani_distribution.png",
+       plot     = ani_distribution,
+       path     = figures_dir,
+       width    = 15,
+       height   = 15,
+       units    = "cm")
+
+### Try plotting AF
+af_plot <- ggplot(data = raw_plasmid_ani,
+                  mapping = aes(x = Align_fraction_ref,
+                                y = Align_fraction_query,
+                                color = ANI)) +
+  geom_point() +
+  theme_bw()
+
+af_plot
+
+
+# Exploratory plots 
+plas_plot <- ggplot(data = plasmid_contig_reports,
+                    mapping = aes(x = ))
+
+
+## Make network ----
+species_cutoff <- 0
+plasmid_ani_network <-  as_tbl_graph(plasmid_ani_complete %>%
+                               mutate(ANI = case_when(ANI <= species_cutoff ~ NA,
+                                                      .default = ANI)),
+                             directed = FALSE) %>%
+  activate(edges) %>%
+  filter(!is.na(ANI))
+
+## Derive clustersplasmid_ani_network
+plasmid_ani_clusters <- plasmid_ani_network %>%
+  activate(nodes) %>%
+  mutate(cluster = factor(group_components())) %>%
+  as_tibble()
+
+ani_cluster_identity <- ani_clusters %>%
+  left_join(strain_metadata,
+            by = c("name" = "accession")) %>%
+  #  filter(!is.na(species)) %>%
+  group_by(cluster, full_species) %>%
+  summarise(n = n()) %>%
+  group_by(cluster) %>%
+  mutate(percent = n/sum(n) * 100) %>%
+  filter(n == max(n))
+
+## Plot network ----
+plasmid_ani_network_graph <- plasmid_ani_network %>%
+  activate(nodes) %>%
+#  left_join(strain_metadata,
+#            by = c("name" = "accession")) %>%
+#  mutate(label = case_when(full_species %in% "Unknown unknown" ~ "Novel Strain",
+#                           genus %in% "Gluconacetobacter" ~ "Outgroup",
+#                           .default = NA),
+#         full_species = sub("Gluconobacter", "G.", full_species)) %>%
+  ggraph(layout = "stress",
+         bbox   = 5) + 
+  geom_edge_link(mapping = aes(alpha = ANI),
+                 show.legend = FALSE) + 
+  geom_node_point(color = "blue") +
+  coord_fixed() +
+  theme_graph() +
+  theme(text = element_text(size = 8)) +
+  guides(color = guide_legend(ncol = 1))
+
+plasmid_ani_network_graph
+
+ggsave(filename = "ani_network.png",
+       plot = ani_network_graph,
+       path = figures_dir,
+       width = 15,
+       height = 15,
+       units  = "cm")
+
 # Combine heatmaps with phylogeny --------------------------------------------
 tree_with_heatmap <- species_heatmap %>%
   insert_left(core_tree) %>%
@@ -805,11 +1025,18 @@ cluster_heatmap <- bigscape_heatmap %>%
   insert_left(core_tree, width = 0.1) %>%
   insert_right(cluster_heatmap, width = 0.1)
 
+plasmid_heatmap_with_phylogeny <- core_tree + theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  ani_cluster_heatmap + theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  plasmid_heatmap + theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0)) +
+  plot_layout(nrow   = 1,
+              widths = c(0.2, 0.025, 1 ))
+
+
 
 tree_with_heatmap
 
-ggsave(filename = "core_phylogeny_bgc_clusters.png",
-       plot     = phylogeny_with_heatmaps,
+ggsave(filename = "core_phylogeny_plasmids.png",
+       plot     = plasmid_heatmap_with_phylogeny,
        path     = "./results/figures/",
        width    = 17,
        height   = 17,
