@@ -9,6 +9,7 @@ test_results/
 .nextflow/
 work/
 *.log*
+./test-datasets/
 
 .Rhistory
 
