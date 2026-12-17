@@ -67,7 +67,6 @@ process BAKTA_BAKTA {
         plot_command = """
             touch ${prefix}.png
             touch ${prefix}.svg
-            touch ${prefix}.json
         """ 
     }
 
@@ -85,6 +84,7 @@ process BAKTA_BAKTA {
     touch ${prefix}.hypotheticals.tsv
     touch ${prefix}.hypotheticals.faa
     touch ${prefix}.txt
+    touch ${prefix}.json
     ${plot_command}
     """
 }
