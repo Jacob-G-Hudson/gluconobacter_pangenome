@@ -29,3 +29,4 @@ null/
 .nf-test.log
 nf_core_test/
 test/
+.Rproj.user
