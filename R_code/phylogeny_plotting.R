@@ -20,6 +20,8 @@ library(colorspace)     # Color adjustment functions
 library(cowplot)        # plot arrangements
 library(patchwork)      # plot arrangements
 library(jsonlite)       # Read busco outputs
+library(seriation)      # Better heirarchal clustering
+
 
 # Options ----
 ani_file               <- "./results/full/skani/skani_ani_af_table.tsv"
@@ -389,6 +391,20 @@ raw_ani <- read.delim(file = ani_file,
                         query_accession = accession), 
             by = c("Query_file" = "file_name"))
 
+## Plot alignment fractions ----
+af_plot <- ggplot(data = raw_ani %>%
+                    rowwise() %>%
+                    mutate(max_AF = max(Align_fraction_ref, Align_fraction_query)),
+                  mapping = aes(x = max_AF,
+                                y = ANI,
+                                color = ANI)) +
+  geom_hline(yintercept = 92.05) +
+  geom_vline(xintercept = 50) +
+  geom_point()
+
+species_af_threshold <- 50 # used by GTDB doi.org/10.1093/nar/gkaf1040
+
+all_ani_values <- 
 
 ## Include all possible genome combinations, as genomes which do not align are 
 ## not reported ----
@@ -404,6 +420,8 @@ ani_complete <- combn(strain_metadata$accession, 2) %>%
          genome_B = B) %>%
   ### Join in the ani values I have
   left_join(raw_ani %>%
+              rowwise() %>%
+              filter(max(Align_fraction_query, Align_fraction_ref) >= species_af_threshold) %>%
               transmute(genome_A = pmax(ref_accession, query_accession),
                         genome_B = pmin(ref_accession, query_accession),
                         ANI      = ANI),
@@ -731,7 +749,6 @@ bgc_clustering <- hclust(d = bgc_distance_matrix,
 bgc_order <- bgc_clustering$labels[bgc_clustering$order]
 
 # try with seriation
-library(seriation)
 
 bgc_seriation <- seriate(bgc_distance_matrix,
                          method = "OLO",
@@ -864,6 +881,7 @@ plasmid_heatmap
 
 
 # Cluster plasmids and make heatmap --------------------------------------------
+## Get plasmid ANI values 
 raw_plasmid_ani <- read.delim(file = plasmid_ani_file,
                       sep  = "\t",
                       header = TRUE) 
@@ -872,6 +890,53 @@ all_plasmids <- union(raw_plasmid_ani$Ref_file, raw_plasmid_ani$Query_file)
 
 n_novel_plasmids <- length(all_plasmids[grepl("novel", all_plasmids)])
 
+plasmid_statistics_files <- list.files(path = mob_recon_dir,
+                                       pattern = "mobtyper_results.txt",
+                                       full.names = TRUE,
+                                       recursive = TRUE)
+
+## Get plasmid statistics
+plasmid_statistics_files <- plasmid_statistics_files[!grepl("/mobtyper_results.txt", plasmid_statistics_files)]
+
+plasmid_statistics <- lapply(X   = plasmid_statistics_files,
+                             FUN = delim_read,
+                             sep = "\t") %>%
+  bind_rows()
+
+# Explore plotting some random parameters
+plasmid_lengths <- ggplot(data = plasmid_statistics,
+                          mapping = aes(x = size)) +
+  geom_histogram(binwidth = 2000) +
+  theme_bw()
+
+plasmid_lengths
+## Cluster on ANI ----
+### Filter on AF of smaller to larger plasmid
+plasmid_length <- plasmid_statistics %>%
+  select(sample_id, size)
+
+### NB some plasmids are lost here. Come back and fix!
+plasmid_ani <- raw_plasmid_ani %>%
+  mutate(ref_sample_id = sub(".plasmid_", ":", Ref_file),
+         ref_sample_id = sub(".fasta", "", ref_sample_id),
+         query_sample_id = sub(".plasmid_", ":", Query_file),
+         query_sample_id = sub(".fasta", "", query_sample_id)) %>%
+  left_join(plasmid_length,
+            by = c("ref_sample_id" = "sample_id")) %>%
+  rename(ref_length = size) %>%
+  left_join(plasmid_length,
+            by = c("query_sample_id" = "sample_id")) %>%
+  rename(query_length = size) %>%
+  mutate(AF = case_when(ref_length < query_length ~ Align_fraction_ref,
+                        ref_length > query_length ~ Align_fraction_query))
+
+all(union(plasmid_ani$query_sample_id, plasmid_ani$ref_sample_id) %in% plasmid_length$sample_id)
+all(plasmid_length$sample_id %in% union(plasmid_ani$query_sample_id, plasmid_ani$ref_sample_id))
+
+plasmid_length[!plasmid_length$sample_id %in% union(plasmid_ani$query_sample_id, plasmid_ani$ref_sample_id), ]
+
+plasmid_AF_cutoff <- 60
+  
 ### Make all pairs
 plasmid_ani_complete <- combn(all_plasmids, 2) %>%
   t() %>%
@@ -883,23 +948,19 @@ plasmid_ani_complete <- combn(all_plasmids, 2) %>%
   rename(plasmid_A = A,
          plasmid_B = B) %>%
   ### Join in the ani values I have
-  left_join(raw_plasmid_ani %>%
+  left_join(plasmid_ani %>%
+              filter(AF >= plasmid_AF_cutoff) %>%
               transmute(plasmid_A = pmax(Ref_file, Query_file),
                         plasmid_B = pmin(Ref_file, Query_file),
                         ANI      = ANI),
             by = c("plasmid_A", "plasmid_B"))
 
 ### Plot distribution
-species_cutoff <- 90
+species_cutoff <- 95
 
-par(mfrow = c(5, 2))
-for(AF_cutoff in seq(0, 100, 10)){
-  
-  
-  
-  plasmid_ani_distribution <- ggplot(data    = raw_plasmid_ani %>%
-                                       filter(Align_fraction_ref >= AF_cutoff &
-                                              Align_fraction_query >= AF_cutoff),
+plasmid_ani_distribution <- ggplot(data    = plasmid_ani_complete %>%
+                                     filter(!grepl("novel", plasmid_A)) %>%
+                                     filter(!grepl("novel", plasmid_B)),
                                      mapping = aes(x = ANI)) +
     geom_histogram(binwidth = 0.05) +
     geom_vline(xintercept = species_cutoff,
@@ -910,14 +971,12 @@ for(AF_cutoff in seq(0, 100, 10)){
     scale_y_continuous(expand = c(0, 0),
                        name = "Pais of Plasmids") +
     coord_cartesian(xlim = c(75, 100.1),
-                    ylim = c(0, 400)) +
-    labs(title = AF_cutoff) +
+                    ylim = c(0, 100)) +
     theme_bw() +
     theme(text = element_text(size = 8))
+
+plasmid_ani_distribution
   
-  plasmid_ani_distribution
-  
-}
 
 
 ggsave(filename = "ani_distribution.png",
@@ -944,13 +1003,17 @@ plas_plot <- ggplot(data = plasmid_contig_reports,
 
 
 ## Make network ----
-species_cutoff <- 0
 plasmid_ani_network <-  as_tbl_graph(plasmid_ani_complete %>%
+                                       filter(!grepl("novel", plasmid_A)) %>%
+                                       filter(!grepl("novel", plasmid_B)) %>%
                                mutate(ANI = case_when(ANI <= species_cutoff ~ NA,
                                                       .default = ANI)),
                              directed = FALSE) %>%
   activate(edges) %>%
-  filter(!is.na(ANI))
+  filter(!is.na(ANI)) %>%
+  activate(nodes) %>%
+  mutate(plasmid_annotation = case_when(grepl("novel", name) ~ "novel",
+                                        .default = sub("^.*plasmid_(.*).fasta", "\\1", name)))
 
 ## Derive clustersplasmid_ani_network
 plasmid_ani_clusters <- plasmid_ani_network %>%
@@ -981,11 +1044,11 @@ plasmid_ani_network_graph <- plasmid_ani_network %>%
          bbox   = 5) + 
   geom_edge_link(mapping = aes(alpha = ANI),
                  show.legend = FALSE) + 
-  geom_node_point(color = "blue") +
+  geom_node_point(mapping = aes(color = AF)) +
   coord_fixed() +
   theme_graph() +
   theme(text = element_text(size = 8)) +
-  guides(color = guide_legend(ncol = 1))
+  guides(color = guide_legend(ncol = 2)) 
 
 plasmid_ani_network_graph
 
