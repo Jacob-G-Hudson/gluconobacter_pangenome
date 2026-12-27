@@ -77,22 +77,21 @@ workflow GLUCONOBACTERPANGENOMICS {
     // SKANI(all_file_ch)
 
     // rubn plasmid detection workflow
-    //PLASMID_DETECTION(qc_genomes_ch)
+    PLASMID_DETECTION(qc_genomes_ch)
 
     // run amrfinderplus to detect antimicrobial resistance genes
     // TODO move into own workflow
-    AMRFINDERPLUS_UPDATE()
+    // AMRFINDERPLUS_UPDATE()
 
-    amrfinder_plus_ch = BAKTA_BAKTA.out.faa.map{meta, faa_file ->
-                                                     [meta, faa_file, [], true] 
-                                                }
+    // amrfinder_plus_ch = BAKTA_BAKTA.out.faa.map{meta, faa_file ->
+    //                                                  [meta, faa_file, [], true] 
+    //                                             }
 
 
-    AMRFINDERPLUS_RUN(amrfinder_plus_ch, AMRFINDERPLUS_UPDATE.out.db)
+    //AMRFINDERPLUS_RUN(amrfinder_plus_ch, AMRFINDERPLUS_UPDATE.out.db)
 
     // Run abricate to detect antimicrobial resistance genes
-    qc_genomes_ch.view()
-    ABRICATE_RUN(qc_genomes_ch, [])
+    //ABRICATE_RUN(qc_genomes_ch, [])
 
     def ch_versions = channel.empty()
 
@@ -140,12 +139,15 @@ workflow GLUCONOBACTERPANGENOMICS {
     // mobsuite_contig_report     = PLASMID_DETECTION.out.mobsuite_contig_report
     // mobsuite_chromosome        = PLASMID_DETECTION.out.mobsuite_chromosome
     // mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
-    // skani_plasmid_results      = PLASMID_DETECTION.out.skani_results
+    // skani_plasmid_results      = PLASMID_DETECTION.out.skani_plas_results
 
-    amrfinder_report    = AMRFINDERPLUS_RUN.out.report
-    amrfinder_mutations = AMRFINDERPLUS_RUN.out.mutation_report
+    checkv_results             = PLASMID_DETECTION.out.checkv_results
+    skani_phage_results         = PLASMID_DETECTION.out.skani_phage_results
 
-    abricate_report     = ABRICATE_RUN.out.report
+    // amrfinder_report    = AMRFINDERPLUS_RUN.out.report
+    // amrfinder_mutations = AMRFINDERPLUS_RUN.out.mutation_report
+
+    // abricate_report     = ABRICATE_RUN.out.report
 }
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

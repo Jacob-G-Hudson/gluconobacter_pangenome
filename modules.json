@@ -35,6 +35,16 @@
             "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]
           },
+          "checkv/downloaddatabase": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
+          "checkv/endtoend": {
+            "branch": "master",
+            "git_sha": "5e206f9b54e375acf955ff002a7315fa591b155f",
+            "installed_by": ["modules"]
+          },
           "genomad/download": {
             "branch": "master",
             "git_sha": "f980e72206cf944a45d50a5b484f695740ad6331",
@@ -56,6 +66,11 @@
             "installed_by": ["modules"]
           },
           "mobsuite/typer": {
+            "branch": "master",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+            "installed_by": ["modules"]
+          },
+          "vrhyme/vrhyme": {
             "branch": "master",
             "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]

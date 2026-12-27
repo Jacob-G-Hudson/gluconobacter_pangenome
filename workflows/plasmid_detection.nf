@@ -5,19 +5,24 @@
 //      I also had an idea about doing ANI of just the chromosome sequence. 
 /*
  * Load modules
- */
- // Modules I made myself
- include { PLASMID_EXTRACTOR } from '../modules/local/plasmid_extractor.nf'
- include { PLASMID_TAXONOMY } from '../modules/local/plasmid_taxonomy.nf'
- include { SKANI } from '../modules/local/skani.nf'
- 
- //nf-core modules
- include { GENOMAD_ENDTOEND } from '../modules/nf-core/genomad/endtoend/main'
+*/
+// Modules I made myself
+include { PLASMID_EXTRACTOR } from '../modules/local/plasmid_extractor.nf'
+include { PLASMID_TAXONOMY } from '../modules/local/plasmid_taxonomy.nf'
+include { SKANI as SKANI1 } from '../modules/local/skani.nf'
+include { SKANI as SKANI2 } from '../modules/local/skani.nf'
 
- include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
- include {MOBSUITE_RECON} from '../modules/nf-core/mobsuite/recon/main'
- include {MOBSUITE_TYPER as MOBSUITE_TYPER1} from '../modules/nf-core/mobsuite/typer/main'
- include {MOBSUITE_TYPER as MOBSUITE_TYPER2} from '../modules/nf-core/mobsuite/typer/main'
+ 
+//nf-core modules
+include { GENOMAD_ENDTOEND } from '../modules/nf-core/genomad/endtoend/main'
+
+include {MOBSUITE_CLUSTER} from '../modules/nf-core/mobsuite/cluster/main'
+include {MOBSUITE_RECON} from '../modules/nf-core/mobsuite/recon/main'
+include {MOBSUITE_TYPER as MOBSUITE_TYPER1} from '../modules/nf-core/mobsuite/typer/main'
+include {MOBSUITE_TYPER as MOBSUITE_TYPER2} from '../modules/nf-core/mobsuite/typer/main'
+
+include { CHECKV_ENDTOEND } from '../modules/nf-core/checkv/endtoend/main'  
+include { CHECKV_DOWNLOADDATABASE } from '../modules/nf-core/checkv/downloaddatabase/main' 
 
  workflow PLASMID_DETECTION {
 
@@ -107,12 +112,26 @@
     )
 
     // create channel with all paths together for skani
-    all_file_ch = MOBSUITE_RECON.out.plasmids.map { _meta, all_files -> all_files }
+    all_plas_file_ch = MOBSUITE_RECON.out.plasmids.map { _meta, all_files -> all_files }
                              .collect()
                              .map { all_files -> [[id: "all_plasmids"], all_files] }
 
-    // run skANI
-    SKANI(all_file_ch)
+    // run skANI on all plasmids
+    // TODO How does this handle the fragmented plasmids? if each on is it's own fasta file, each would be considered an independent plasmid by skani
+    SKANI1(all_plas_file_ch)
+
+    // remove host contamination with checkV
+    CHECKV_DOWNLOADDATABASE()
+    CHECKV_ENDTOEND(GENOMAD_ENDTOEND.out.virus_fasta, CHECKV_DOWNLOADDATABASE.out.checkv_db)
+
+    // cluster phages using ANI
+    all_phage_ch = CHECKV_ENDTOEND.out.proviruses
+        .mix(CHECKV_ENDTOEND.out.viruses)
+        .map { _meta, all_files -> all_files }
+        .collect()
+        .map { all_files -> [[id: "all_phages"], all_files] }
+
+    SKANI2(all_phage_ch)
 
 
     emit:
@@ -123,6 +142,10 @@
     mobsuite_contig_report     = MOBSUITE_RECON.out.contig_report
     mobsuite_chromosome        = MOBSUITE_RECON.out.chromosome
     mobsuite_typer_results     = MOBSUITE_TYPER2.out.report
+    skani_plas_results         = SKANI1.out.skani
 
-    skani_results         = SKANI.out.skani
+    checkv_results             = CHECKV_ENDTOEND.out.quality_summary
+    skani_phage_results        = SKANI2.out.skani
+
+
  }
