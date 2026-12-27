@@ -5,6 +5,21 @@
     "https://github.com/nf-core/modules.git": {
       "modules": {
         "nf-core": {
+          "abricate/run": {
+            "branch": "master",
+            "git_sha": "ae30dfb193eac3da20f54eed5b0a2b7bd4552a30",
+            "installed_by": ["modules"]
+          },
+          "amrfinderplus/run": {
+            "branch": "master",
+            "git_sha": "86a1000afbd6b209b7f72715622cad326964b96d",
+            "installed_by": ["modules"]
+          },
+          "amrfinderplus/update": {
+            "branch": "master",
+            "git_sha": "86a1000afbd6b209b7f72715622cad326964b96d",
+            "installed_by": ["modules"]
+          },
           "bigscape/bigscape": {
             "branch": "master",
             "git_sha": "7c21c791b6c099ea7399ee1c2c83bf90451aeb28",

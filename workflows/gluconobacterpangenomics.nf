@@ -9,7 +9,7 @@ include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pi
 
 // Modules I made myself
 include { BAKTA_BAKTA            } from '../modules/local/bakta/bakta/main.nf'
-include { SKANI                  }  from '../modules/local/skani.nf'
+include { SKANI                  } from '../modules/local/skani.nf'
 
 // workflows I made myself
 include { GENOME_QC              } from '../workflows/genome_qc.nf'
@@ -19,6 +19,9 @@ include { PLASMID_DETECTION      } from '../workflows/plasmid_detection.nf'
 
 
 // nf-core modules
+ include { AMRFINDERPLUS_RUN } from '../modules/nf-core/amrfinderplus/run/main' 
+ include { AMRFINDERPLUS_UPDATE } from '../modules/nf-core/amrfinderplus/update/main' 
+ include { ABRICATE_RUN } from '../modules/nf-core/abricate/run/main' 
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -76,6 +79,21 @@ workflow GLUCONOBACTERPANGENOMICS {
     // rubn plasmid detection workflow
     //PLASMID_DETECTION(qc_genomes_ch)
 
+    // run amrfinderplus to detect antimicrobial resistance genes
+    // TODO move into own workflow
+    AMRFINDERPLUS_UPDATE()
+
+    amrfinder_plus_ch = BAKTA_BAKTA.out.faa.map{meta, faa_file ->
+                                                     [meta, faa_file, [], true] 
+                                                }
+
+
+    AMRFINDERPLUS_RUN(amrfinder_plus_ch, AMRFINDERPLUS_UPDATE.out.db)
+
+    // Run abricate to detect antimicrobial resistance genes
+    qc_genomes_ch.view()
+    ABRICATE_RUN(qc_genomes_ch, [])
+
     def ch_versions = channel.empty()
 
     //
@@ -124,7 +142,10 @@ workflow GLUCONOBACTERPANGENOMICS {
     // mobsuite_typer_results     = PLASMID_DETECTION.out.mobsuite_typer_results
     // skani_plasmid_results      = PLASMID_DETECTION.out.skani_results
 
+    amrfinder_report    = AMRFINDERPLUS_RUN.out.report
+    amrfinder_mutations = AMRFINDERPLUS_RUN.out.mutation_report
 
+    abricate_report     = ABRICATE_RUN.out.report
 }
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
